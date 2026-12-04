@@ -5,8 +5,8 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/code-review/SKILL.md",
-      "computedHash": "ce86b40a3d1648a0018b712f0c70704e6c2316b2a9b9e915ab116916a31273dc",
-      "commit": "d65391149dbb5fe76478e76fa8d5122b2aa5a70e"
+      "computedHash": "0754aabfc90c431bd4c6136283c4f950deaec881673747d2e4ea01c5d6081e39",
+      "commit": "5da0a4333732cf4228a9a8cdb3559d0032ae96ef"
     },
     "security-audit": {
       "source": "cloudflare/security-audit-skill",

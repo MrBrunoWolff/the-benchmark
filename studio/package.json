@@ -9,32 +9,37 @@
     "test": "node --test tests/*.test.mjs ../harness/tests/*.test.mjs"
   },
   "dependencies": {
-    "@agent-native/core": "0.232.0",
+    "@agent-native/core": "0.236.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "vite": "8.3.8"
+    "vite": "8.4.0"
   },
   "engines": {
     "node": ">=22.22"
   },
   "overrides": {
     "@agent-native/core": {
-      "minimatch": "11.0.3",
-      "fast-xml-parser": "5.12.0",
-      "i18next": "26.3.4"
+      "minimatch": "11.0.10",
+      "fast-xml-parser": "5.12.1",
+      "i18next": "26.3.4",
+      "cross-spawn": "7.1.2"
     },
     "@anthropic-ai/sdk": "0.91.1",
     "@better-auth/drizzle-adapter": "1.7.12",
     "better-auth": "1.7.12",
     "esbuild": "0.28.1",
-    "@modelcontextprotocol/client": "2.3.1",
+    "@modelcontextprotocol/client": {
+      "cross-spawn": "7.1.2",
+      ".": "2.3.1"
+    },
     "@modelcontextprotocol/server": "2.3.1",
     "fast-uri": "3.1.9",
     "magic-string": "1.4.3",
     "undici": "7.30.1",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "ws": "8.23.1"
   }
 }
