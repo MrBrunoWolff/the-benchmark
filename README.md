@@ -75,33 +75,34 @@ See the [CLI reference](https://github.com/MrBrunoWolff/the-benchmark/blob/main/
 
 For maintainer validation, see [QUALITY.md](https://github.com/MrBrunoWolff/the-benchmark/blob/main/QUALITY.md). Bun’s release-age policy can select an older eligible CLI; pin a version to check it explicitly, wait for it to age, or use npm. Reference guides are linked from GitHub so they remain accessible from the npm package.
 
-## Latest recorded run
+## Latest recorded results
 
-On 2026-11-10, LFM2.5-24B-A2B Q4_K_M on LM Studio, with a 38,656-token
-loaded context and a Ryzen 7 5800X3D WSL client, generated a median **164.2
-tokens/s** at depth 0 (three samples; all output tokens were reported as
-thinking). Estimated prefill was 489.4 tokens/s for a 9,131-token prompt. Two
-concurrent requests achieved 183.5 aggregate tokens/s; four had a 112-second
-median time to first token, and all eight requests at the next level timed out
-after 180 seconds. These are measurements of this server setup, not general
-model limits.
+On 2026-12-07, Qwen4 35B-A3B and Inkling 2 Mini ran on LM Studio on the same
+Ryzen 7 5800X3D / Radeon RX 7900 XT host. The graded suite used the same
+fixtures and task budgets for both runs.
 
-The tool-calling smoke test finished in five turns, without functional grading;
-its first turn waited 42 seconds for a token after the concurrency sweep. A
-separate [verified task run](https://github.com/MrBrunoWolff/the-benchmark/blob/main/results/2026-11-10-lmstudio-lfm2.5-24b/verified-8192.json)
-passed **1/3 tasks**: bill splitting passed, CSV parsing failed after hitting
-the 8,192-token output limit, and ticket triage misclassified one ticket.
-All three were graded, with no setup or execution errors. The run used one
-attempt per task, 24 turns, a 900-second deadline, and reasoning requested off;
-thinking was still observed. The prior Ollama run passed 1/3 at 32k output
-tokens per turn. See the [new raw CLI
-results](https://github.com/MrBrunoWolff/the-benchmark/blob/main/results/2026-11-10-lmstudio-lfm2.5-24b/cli-38656-context.json), the [earlier 8,192-context run](https://github.com/MrBrunoWolff/the-benchmark/blob/main/results/2026-11-10-lmstudio-lfm2.5-24b/cli.json), [results and budget
-comparisons](https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/results.md),
-and [archived samples, artifacts and charts](https://github.com/MrBrunoWolff/the-benchmark/blob/main/results/README.md).
+| Measurement | Qwen4 35B-A3B | Inkling 2 Mini |
+| --- | ---: | ---: |
+| Verified tasks | 2/3 passed, 37/38 checks | 2/3 passed on retry, 38/38 checks |
+| Median generation | 34.77 tok/s | 37.24 tok/s |
+| Median time to first token | 0.74 s | 11.80 s |
+| Estimated prefill, largest prompt | 277.6 tok/s | 33.8 tok/s |
+| Aggregate throughput, two requests | 42.2 tok/s | 13.7 tok/s |
+
+All four requests at the next concurrency level hit the 180-second client
+deadline for both models.
+
+Inkling's initial task run had three connection errors. On retry, bill
+splitting and ticket triage finished and passed. The CSV agent hit the task
+deadline, and its saved parser passed all 13 checks.
+
+[Recorded results and comparison](https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/results.md)
+· [Qwen4 verified tasks](https://github.com/MrBrunoWolff/the-benchmark/blob/main/results/2026-12-07-lmstudio-qwen4-35b/verified-8192.json)
+· [Inkling task rerun](https://github.com/MrBrunoWolff/the-benchmark/blob/main/results/2026-12-07-lmstudio-inkling-2-mini/verified-8192-retry.json).
 
 For the default CLI prefill sizes, load a context larger than 8,192 tokens (for
 example, 32,768) to leave room for the prompt and output. Match context, hardware,
-backend settings and task budgets when comparing runs; larger contexts can also
+backend settings and task budgets when comparing runs. Larger contexts can also
 change memory use and concurrency.
 
 ## License

@@ -1,0 +1,74 @@
+{
+  "benchmarkBaseCommit": "b21df30a24bb926ca3b8de7056067c74fee308ac",
+  "client": {
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+    "cpuCount": 16,
+    "memoryBytes": 33610903552,
+    "environment": "WSL2",
+    "node": "26.13.0"
+  },
+  "host": {
+    "gpu": "AMD Radeon RX 7900 XT",
+    "lmStudio": "0.4.30+2",
+    "dockerDesktopEngine": "29.10.1"
+  },
+  "model": {
+    "id": "qwen/qwen4-35b-a3b",
+    "object": "model",
+    "type": "vlm",
+    "publisher": "qwen",
+    "arch": "qwen4exp",
+    "compatibility_type": "gguf",
+    "quantization": "Q4_K_M",
+    "state": "loaded",
+    "max_context_length": 1048576,
+    "loaded_context_length": 44544
+  },
+  "serving": {
+    "phases": [
+      "prefill",
+      "generation",
+      "concurrent"
+    ],
+    "repeats": 3,
+    "prefillRequestedSizes": [
+      256,
+      2048,
+      8192
+    ],
+    "generationTokens": 256,
+    "concurrency": [
+      1,
+      2,
+      4
+    ],
+    "concurrencyTokensPerRequest": 192,
+    "concurrencyDeadlineSeconds": 180,
+    "reasoning": "server default",
+    "totalClientSeconds": 336.7
+  },
+  "studio": {
+    "agentNativePackage": "0.237.2",
+    "discovery": "Local working tree includes support for loaded LM Studio VLMs"
+  },
+  "modelLoadConfig": {
+    "context_length": 44544,
+    "eval_batch_size": 2048,
+    "physical_batch_size": 512,
+    "parallel": 4,
+    "flash_attention": false,
+    "lazy_mode": "auto",
+    "context_checkpoints": 32,
+    "reasoning_budget_message": "",
+    "speculative_draft_mtp": false,
+    "speculative_draft_simple": false,
+    "speculative_draft_model": "",
+    "speculative_draft_max_tokens": 3,
+    "speculative_draft_min_tokens": 0,
+    "speculative_draft_min_continue_probability": 0,
+    "num_experts": 8,
+    "offload_kv_cache_to_gpu": true
+  }
+}

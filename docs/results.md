@@ -2,10 +2,77 @@
 
 [Project overview](../README.md)
 
-## Results
+## Qwen4 and Inkling on LM Studio · 2026-12-07
 
-Five tested configurations now cover two machines and three model stacks. The
-latest is **LFM2.5 24B on the Ryzen / RX 7900 XT**, tested on 2026-10-15 with
+Both Q4_K_M models ran on the Ryzen 7 5800X3D / Radeon RX 7900 XT host with
+LM Studio 0.4.30+2 and four configured parallel slots. The serving benchmark
+used server-default reasoning and three samples per prefill and generation
+row. The loaded contexts and actual tokenized prompt lengths differed.
+
+| Serving measurement | Qwen4 35B-A3B | Inkling 2 Mini |
+| --- | ---: | ---: |
+| Loaded context | 44,544 tokens | 46,080 tokens |
+| Estimated prefill, largest prompt | 277.6 tok/s (8,235 tokens) | 33.8 tok/s (9,138 tokens) |
+| Median generation, depth 0 | 34.77 tok/s | 37.24 tok/s |
+| Median time to first token, depth 0 | 0.74 s | 11.80 s |
+| Thinking tokens during generation | 254 / 256 | 254 / 256 |
+| Aggregate throughput, two requests | 42.18 tok/s | 13.66 tok/s |
+| Four requests, 180-second deadline | 4 timed out | 4 timed out |
+
+Inkling decoded slightly faster after the first token. Qwen4 reached its
+first token sooner and delivered more aggregate throughput with two requests.
+The full serving run took 5.61 minutes for Qwen4 and 22.00 minutes for Inkling.
+
+[Qwen4 serving data](../results/2026-12-07-lmstudio-qwen4-35b/cli.json)
+· [Inkling serving data](../results/2026-12-07-lmstudio-inkling-2-mini/cli.json)
+· [Qwen4 configuration](../results/2026-12-07-lmstudio-qwen4-35b/metadata.json)
+· [Inkling configuration](../results/2026-12-07-lmstudio-inkling-2-mini/metadata.json).
+
+### Independently graded tasks
+
+| Task | Qwen4 35B-A3B | Inkling 2 Mini rerun |
+| --- | --- | --- |
+| Exact bill splitting | Pass, 17/17 checks (292.8 s) | Pass, 17/17 checks (99.5 s) |
+| CSV parser | Fail, 12/13 checks (50.2 s) | Task timeout, 13/13 artifact checks (900.1 s) |
+| Support ticket routing | Pass, 8/8 checks (30.1 s) | Pass, 8/8 checks (115.9 s) |
+
+Qwen4 passed **2/3 tasks and 37/38 checks**. Its CSV artifact returned no
+records for `""`, where the verifier expected one record with one empty
+field. All three attempts stopped naturally. Inkling passed **2/3 tasks
+and 38/38 checks** in a fresh run through the standard harness, after the
+standalone diagnostic below. Its CSV agent reached the 900-second deadline
+after saving a parser that passed every verifier check. The run summary counts
+that attempt as an execution error. The adapter observed thinking on all three
+Inkling retries with reasoning requested off.
+
+Each run used identical task hashes, one attempt per task, 24 turns, 8,192
+output tokens per turn, a 900-second task deadline, temperature zero and
+reasoning requested off. Qwen4 took 443.9 seconds and the Inkling rerun took
+1,181.8 seconds, including setup and verification. The November LFM2.5 run
+passed 1/3 tasks and 26/38 checks with the same task hashes and budgets.
+
+[Qwen4 task run](../results/2026-12-07-lmstudio-qwen4-35b/verified-8192.json)
+· [Qwen4 artifacts and verifier outputs](../results/2026-12-07-lmstudio-qwen4-35b/verified-8192/)
+· [Inkling task rerun](../results/2026-12-07-lmstudio-inkling-2-mini/verified-8192-retry.json)
+· [Inkling artifacts and verifier outputs](../results/2026-12-07-lmstudio-inkling-2-mini/verified-8192-retry/)
+· [November LFM2.5 run](../results/2026-11-10-lmstudio-lfm2.5-24b/verified-8192.json).
+
+#### Initial Inkling run and diagnostic
+
+Inkling's three initial model streams ended around five minutes into their
+first requests, with zero output tokens. The harness recorded
+`ModelRequestError: terminated` on each attempt and produced no verifier
+grades. [Initial Inkling run](../results/2026-12-07-lmstudio-inkling-2-mini/verified-8192.json).
+
+An isolated bill-splitting diagnostic with a 900-second stream idle timeout
+passed all 17 checks in 151.9 seconds of agent time. The agent stopped
+naturally, within the initial run's observed disconnect window.
+[Diagnostic run and grade](../results/2026-12-07-lmstudio-inkling-2-mini/diagnostic-long-stream.json).
+
+## Historical CLI comparison
+
+Five earlier configurations cover two machines and three model stacks.
+**LFM2.5 24B on the Ryzen / RX 7900 XT** was tested on 2026-10-15 with
 all four CLI phases and repeated through Studio. The earlier four configurations
 form the historical **2×2** below: a 48 GB M5 Pro Mac and a 7900 XT PC, each
 running `qwen/qwen3.8-27b` on **LM Studio** and `muse-glimmer:30b` on **Ollama**.

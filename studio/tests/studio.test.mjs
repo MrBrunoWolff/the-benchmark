@@ -124,14 +124,23 @@ test('model discovery uses loaded LM Studio models and supports generic endpoint
   let studio = true;
   const server = createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json');
-    if (req.url === '/api/v0/models' && studio) res.end(JSON.stringify({ data: [{ id: 'loaded', state: 'loaded', type: 'llm' }, { id: 'cold', state: 'not-loaded', type: 'llm' }, { id: 'embed', state: 'loaded', type: 'embeddings' }] }));
+    if (req.url === '/api/v0/models' && studio) res.end(JSON.stringify({ data: [
+      { id: 'loaded', state: 'loaded', type: 'llm' },
+      { id: 'qwen/qwen4-35b-a3b', state: 'loaded', type: 'vlm' },
+      { id: 'cold', state: 'not-loaded', type: 'llm' },
+      { id: 'cold-vlm', state: 'not-loaded', type: 'vlm' },
+      { id: 'embed', state: 'loaded', type: 'embeddings' },
+    ] }));
     else if (req.url === '/v1/models') res.end(JSON.stringify({ data: [{ id: 'muse' }] }));
     else { res.statusCode = 404; res.end('{}'); }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const endpoint = `http://127.0.0.1:${server.address().port}`;
   try {
-    assert.deepEqual((await discoverModels(endpoint)).models, [{ id: 'loaded', loaded: true }]);
+    assert.deepEqual((await discoverModels(endpoint)).models, [
+      { id: 'loaded', loaded: true },
+      { id: 'qwen/qwen4-35b-a3b', loaded: true },
+    ]);
     studio = false;
     assert.equal((await discoverModels(endpoint)).models[0].id, 'muse');
   } finally { await new Promise(resolve => server.close(resolve)); }

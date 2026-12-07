@@ -1,0 +1,170 @@
+{
+  "id": "884f2811-fc21-4448-af95-a5a65be2fa02",
+  "status": "completed",
+  "createdAt": "2026-12-07T18:58:13.533Z",
+  "config": {
+    "kind": "tasks",
+    "endpoint": "http://localhost:1234",
+    "model": "thinkingmachines/inkling-2-mini",
+    "tasks": [
+      "money-split",
+      "csv-parser",
+      "ticket-triage"
+    ],
+    "repeats": 1,
+    "maxTurns": 24,
+    "maxTokens": 8192,
+    "contextWindow": 46080,
+    "timeout": 900,
+    "reasoning": "none",
+    "temperature": 0,
+    "phases": [
+      "prefill",
+      "generation"
+    ],
+    "sizes": [
+      256,
+      2048,
+      8192
+    ],
+    "depths": [
+      0
+    ],
+    "concurrency": [
+      1,
+      2,
+      4
+    ],
+    "genTokens": 256
+  },
+  "backend": {
+    "serverVersion": null,
+    "model": {
+      "id": "thinkingmachines/inkling-2-mini",
+      "object": "model",
+      "type": "vlm",
+      "publisher": "thinkingmachines",
+      "arch": "inkling2_loop",
+      "compatibility_type": "gguf",
+      "quantization": "Q4_K_M",
+      "state": "loaded",
+      "max_context_length": 1048576,
+      "loaded_context_length": 46080,
+      "capabilities": [
+        "tool_use"
+      ]
+    },
+    "capturedAt": "2026-12-07T18:58:13.528Z"
+  },
+  "hardware": {
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+    "cpuCount": 16,
+    "memoryBytes": 33610903552
+  },
+  "versions": {
+    "studio": "0.6.0",
+    "harbor": "0.24.0",
+    "pi": "1.0.4",
+    "agentNative": "0.226.0",
+    "adapter": "2"
+  },
+  "suite": "local-v1@1.0.0",
+  "taskHashes": {
+    "money-split": "e4083db04c6cfd5d1dc75b39f52643d87a0a461ed7df217e29c5116bd420491f",
+    "csv-parser": "20fe2cd321248ef6dc0ebaa65cd906a805628cea42c0f88bfdbfd4c808819760",
+    "ticket-triage": "4e688ae370518f8e1b8759622a981e77f058beb39879992375a81ab4b86697d2"
+  },
+  "trials": [
+    {
+      "id": "csv-parser__28UGNvT",
+      "task": "csv-parser",
+      "status": "error",
+      "reward": null,
+      "checks": null,
+      "seconds": 304.142,
+      "setupSeconds": 5.484,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "budgetExhausted": false,
+      "outputBudgetExhausted": false,
+      "lastStopReason": "error",
+      "thinkingObserved": false,
+      "requestReasoningEffort": "none",
+      "toolErrors": [],
+      "error": {
+        "type": "ModelRequestError",
+        "message": "terminated"
+      },
+      "checksum": "5fbb2bd00849190c0cfa28eefa196dba6fe14fe9fdbc500eca2a6a89c1941c35",
+      "agentVersion": "1.0.4",
+      "resultFile": "job/csv-parser__28UGNvT/result.json"
+    },
+    {
+      "id": "money-split__LH8zSfu",
+      "task": "money-split",
+      "status": "error",
+      "reward": null,
+      "checks": null,
+      "seconds": 304.266,
+      "setupSeconds": 5.698,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "budgetExhausted": false,
+      "outputBudgetExhausted": false,
+      "lastStopReason": "error",
+      "thinkingObserved": false,
+      "requestReasoningEffort": "none",
+      "toolErrors": [],
+      "error": {
+        "type": "ModelRequestError",
+        "message": "terminated"
+      },
+      "checksum": "b54d3c203016d8463e35d261f5e04971802bed5a94a215c589747465c0a64541",
+      "agentVersion": "1.0.4",
+      "resultFile": "job/money-split__LH8zSfu/result.json"
+    },
+    {
+      "id": "ticket-triage__soTKzYg",
+      "task": "ticket-triage",
+      "status": "error",
+      "reward": null,
+      "checks": null,
+      "seconds": 304.194,
+      "setupSeconds": 5.52,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "budgetExhausted": false,
+      "outputBudgetExhausted": false,
+      "lastStopReason": "error",
+      "thinkingObserved": false,
+      "requestReasoningEffort": "none",
+      "toolErrors": [],
+      "error": {
+        "type": "ModelRequestError",
+        "message": "terminated"
+      },
+      "checksum": "53b7675408cfd2435172785d67b95680326a1327896e40ac5f6986da8394466a",
+      "agentVersion": "1.0.4",
+      "resultFile": "job/ticket-triage__soTKzYg/result.json"
+    }
+  ],
+  "summary": {
+    "expected": 3,
+    "completed": 3,
+    "passed": 0,
+    "failed": 0,
+    "setupErrors": 0,
+    "errors": 3,
+    "successRate": null,
+    "checks": null,
+    "medianSeconds": 304.194,
+    "inputTokens": 0,
+    "outputTokens": 0
+  },
+  "startedAt": "2026-12-07T18:58:13.544Z",
+  "exitCode": 0,
+  "finishedAt": "2026-12-07T19:14:01.696Z",
+  "seconds": 948.152
+}

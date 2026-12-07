@@ -1,10 +1,51 @@
 # Benchmark records
 
-`comparison.json` contains the five configurations plotted in the root README.
+`comparison.json` contains the five configurations plotted in the historical
+comparison in [docs/results.md](../docs/results.md).
 Four historical rows are transcribed from that README's post-TTFT-fix results;
 their original raw samples are not reconstructed. The LFM2.5 row comes from the
 archived CLI samples below. Values compare complete model/backend stacks, with
 different tokenizers, quantization, reasoning settings and server versions.
+
+## Ryzen / RX 7900 XT · Inkling 2 Mini on LM Studio · 2026-12-07
+
+- [cli.json](2026-12-07-lmstudio-inkling-2-mini/cli.json) contains prefill,
+  generation and concurrency samples.
+- [metadata.json](2026-12-07-lmstudio-inkling-2-mini/metadata.json) records
+  the loaded model, host and serving benchmark settings.
+- [verified-8192.json](2026-12-07-lmstudio-inkling-2-mini/verified-8192.json)
+  records all three connection errors. Each stream disconnected before the
+  first output token. The [saved trial files](2026-12-07-lmstudio-inkling-2-mini/verified-8192/)
+  include the agent trajectories and harness results.
+- [diagnostic-long-stream.json](2026-12-07-lmstudio-inkling-2-mini/diagnostic-long-stream.json)
+  records a separate bill-splitting pass with a longer stream idle timeout.
+  The [diagnostic artifacts](2026-12-07-lmstudio-inkling-2-mini/diagnostic-long-stream/)
+  include the independent grade and saved implementation.
+- [verified-8192-retry.json](2026-12-07-lmstudio-inkling-2-mini/verified-8192-retry.json)
+  records **2/3 tasks passed and 38/38 checks passed** in the standard
+  harness. The [rerun artifacts](2026-12-07-lmstudio-inkling-2-mini/verified-8192-retry/)
+  include the CSV parser, which passed all 13 functional checks after the
+  agent reached its task deadline.
+
+## Ryzen / RX 7900 XT · Qwen4 35B-A3B on LM Studio · 2026-12-07
+
+- [cli.json](2026-12-07-lmstudio-qwen4-35b/cli.json) contains prefill, generation
+  and concurrency measurements, with individual samples and request outcomes.
+- [metadata.json](2026-12-07-lmstudio-qwen4-35b/metadata.json) records the host,
+  loaded model configuration and serving benchmark settings.
+- [verified-8192.json](2026-12-07-lmstudio-qwen4-35b/verified-8192.json) records
+  **2/3 tasks and 37/38 checks passed**. The
+  [saved trial files](2026-12-07-lmstudio-qwen4-35b/verified-8192/) contain
+  generated artifacts, agent trajectories and independent verifier output.
+
+## Ryzen / RX 7900 XT · LFM2.5 24B on LM Studio · 2026-11-10
+
+- [38,656-token context serving run](2026-11-10-lmstudio-lfm2.5-24b/cli-38656-context.json)
+  and [8,192-token context serving run](2026-11-10-lmstudio-lfm2.5-24b/cli.json).
+- [Verified run](2026-11-10-lmstudio-lfm2.5-24b/verified-8192.json) and
+  [saved trial files](2026-11-10-lmstudio-lfm2.5-24b/verified-8192/) show
+  **1/3 tasks and 26/38 checks passed**. Bill splitting passed, CSV parsing
+  hit the output cap, and ticket triage misclassified one ticket.
 
 ## Ryzen / RX 7900 XT · LFM2.5 24B · 2026-10-15
 

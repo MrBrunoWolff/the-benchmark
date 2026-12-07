@@ -1,0 +1,360 @@
+{
+  "target": "lmstudio",
+  "base": "http://localhost:1234",
+  "model": "qwen/qwen4-35b-a3b",
+  "runs": 3,
+  "depths": [
+    0
+  ],
+  "concurrency": [
+    1,
+    2,
+    4
+  ],
+  "concTokens": 192,
+  "scenario": "bench",
+  "latencyMode": "generation",
+  "latencyMs": 237.32050900000013,
+  "totalS": 336.687331726,
+  "timings": [
+    {
+      "label": "Prompt processing",
+      "seconds": 114.47856173100001
+    },
+    {
+      "label": "Generation",
+      "seconds": 24.573198685999987
+    },
+    {
+      "label": "Concurrency",
+      "seconds": 195.459655066
+    }
+  ],
+  "results": [
+    {
+      "phase": "prefill",
+      "size": 256,
+      "promptTokens": 297,
+      "ttftMs": 1256.2122410000002,
+      "estPptMs": 1018.891732,
+      "prefillTps": 236.42501665449058,
+      "estTps": 291.4931887974139,
+      "spreadPct": 10.71579541913401,
+      "seconds": 4.09299859,
+      "raw": [
+        {
+          "ttftMs": 1586.2485110000002,
+          "totalMs": 1586.503138,
+          "promptTokens": 297,
+          "outTokens": 1,
+          "reasoningTokens": 1,
+          "approximate": false,
+          "singleChunk": true,
+          "prefillTps": 187.23421830843247,
+          "genTps": null,
+          "peakTps": null,
+          "content": "",
+          "toolCalls": [],
+          "finishReason": "length"
+        },
+        {
+          "ttftMs": 1256.2122410000002,
+          "totalMs": 1257.5827689999996,
+          "promptTokens": 297,
+          "outTokens": 1,
+          "reasoningTokens": 1,
+          "approximate": false,
+          "singleChunk": true,
+          "prefillTps": 236.42501665449058,
+          "genTps": null,
+          "peakTps": null,
+          "content": "",
+          "toolCalls": [],
+          "finishReason": "length"
+        },
+        {
+          "ttftMs": 1248.4034490000004,
+          "totalMs": 1248.5166180000006,
+          "promptTokens": 297,
+          "outTokens": 1,
+          "reasoningTokens": 1,
+          "approximate": false,
+          "singleChunk": true,
+          "prefillTps": 237.9038605171299,
+          "genTps": null,
+          "peakTps": null,
+          "content": "",
+          "toolCalls": [],
+          "finishReason": "length"
+        }
+      ]
+    },
+    {
+      "phase": "prefill",
+      "size": 2048,
+      "promptTokens": 2090,
+      "ttftMs": 6801.330736999998,
+      "estPptMs": 6564.010227999998,
+      "prefillTps": 307.2928050139022,
+      "estTps": 318.4029164190999,
+      "spreadPct": 3.5463479936512705,
+      "seconds": 20.564006773000003,
+      "raw": [
+        {
+          "ttftMs": 6632.774506,
+          "totalMs": 6633.954536000001,
+          "promptTokens": 2090,
+          "outTokens": 1,
+          "reasoningTokens": 1,
+          "approximate": false,
+          "singleChunk": true,
+          "prefillTps": 315.10192274882684,
+          "genTps": null,
+          "peakTps": null,
+          "content": "",
+          "toolCalls": [],
+          "finishReason": "length"
+        },
+        {
+          "ttftMs": 6801.330736999998,
+          "totalMs": 6801.507465000001,
+          "promptTokens": 2090,
+          "outTokens": 1,
+          "reasoningTokens": 1,
+          "approximate": false,
+          "singleChunk": true,
+          "prefillTps": 307.2928050139022,
+          "genTps": null,
+          "peakTps": null,
+          "content": "",
+          "toolCalls": [],
+          "finishReason": "length"
+        },
+        {
+          "ttftMs": 7125.649933000001,
+          "totalMs": 7127.881006,
+          "promptTokens": 2090,
+          "outTokens": 1,
+          "reasoningTokens": 1,
+          "approximate": false,
+          "singleChunk": true,
+          "prefillTps": 293.3065782983364,
+          "genTps": null,
+          "peakTps": null,
+          "content": "",
+          "toolCalls": [],
+          "finishReason": "length"
+        }
+      ]
+    },
+    {
+      "phase": "prefill",
+      "size": 8192,
+      "promptTokens": 8235,
+      "ttftMs": 29907.19095599999,
+      "estPptMs": 29669.87044699999,
+      "prefillTps": 275.3518380283686,
+      "estTps": 277.55429585411844,
+      "spreadPct": 1.0225489058028325,
+      "seconds": 89.82100941300001,
+      "raw": [
+        {
+          "ttftMs": 29635.751918999995,
+          "totalMs": 29639.238632,
+          "promptTokens": 8235,
+          "outTokens": 1,
+          "reasoningTokens": 1,
+          "approximate": false,
+          "singleChunk": true,
+          "prefillTps": 277.8738336893824,
+          "genTps": null,
+          "peakTps": null,
+          "content": "",
+          "toolCalls": [],
+          "finishReason": "length"
+        },
+        {
+          "ttftMs": 30248.753930999992,
+          "totalMs": 30250.797253999997,
+          "promptTokens": 8235,
+          "outTokens": 1,
+          "reasoningTokens": 1,
+          "approximate": false,
+          "singleChunk": true,
+          "prefillTps": 272.2426192756483,
+          "genTps": null,
+          "peakTps": null,
+          "content": "",
+          "toolCalls": [],
+          "finishReason": "length"
+        },
+        {
+          "ttftMs": 29907.19095599999,
+          "totalMs": 29929.138949999993,
+          "promptTokens": 8235,
+          "outTokens": 1,
+          "reasoningTokens": 1,
+          "approximate": false,
+          "singleChunk": true,
+          "prefillTps": 275.3518380283686,
+          "genTps": null,
+          "peakTps": null,
+          "content": "",
+          "toolCalls": [],
+          "finishReason": "length"
+        }
+      ]
+    },
+    {
+      "phase": "generation",
+      "depth": 0,
+      "ctxTokens": 113,
+      "outTokens": 256,
+      "ttftMs": 743.5357629999926,
+      "genTps": 34.7681500915984,
+      "spreadPct": 0.28249530181890653,
+      "peakTps": 36.141176470588235,
+      "reasoningTokens": 254,
+      "seconds": 24.57293428700001,
+      "raw": [
+        {
+          "ttftMs": 1057.809454999995,
+          "totalMs": 8384.98623499999,
+          "promptTokens": 113,
+          "outTokens": 256,
+          "reasoningTokens": 254,
+          "approximate": false,
+          "singleChunk": false,
+          "prefillTps": 106.82453202311424,
+          "genTps": 34.80194454923472,
+          "peakTps": 36.28346456692913,
+          "content": "",
+          "toolCalls": [],
+          "finishReason": "length"
+        },
+        {
+          "ttftMs": 740.9343709999957,
+          "totalMs": 8075.233128000007,
+          "promptTokens": 113,
+          "outTokens": 256,
+          "reasoningTokens": 155,
+          "approximate": false,
+          "singleChunk": false,
+          "prefillTps": 152.5101337214125,
+          "genTps": 34.7681500915984,
+          "peakTps": 36.141176470588235,
+          "content": "# Distributed Systems: Theory, Practice, and the Architecture of Agreement\n\n## Introduction: The Problem of Many Minds\n\nA distributed system is, at its simplest, a collection of independent computers that appear to their users as a single coherent computer. That definition, offered by Leslie Lamport in 1978, is deceptively simple, and its simplicity conceals one of the deepest engineering and intellectual challenges humanity has undertaken. To build a distributed system is to build a machine out of machines that",
+          "toolCalls": [],
+          "finishReason": "length"
+        },
+        {
+          "ttftMs": 743.5357629999926,
+          "totalMs": 8112.30496899999,
+          "promptTokens": 113,
+          "outTokens": 256,
+          "reasoningTokens": 256,
+          "approximate": false,
+          "singleChunk": false,
+          "prefillTps": 151.97654991613513,
+          "genTps": 34.605507768158496,
+          "peakTps": 36,
+          "content": "",
+          "toolCalls": [],
+          "finishReason": "length"
+        }
+      ]
+    },
+    {
+      "phase": "concurrent",
+      "slots": 1,
+      "aggTps": 30.493703828304685,
+      "outTotal": 192,
+      "overlap": 1,
+      "slotTps": 34.740029417667614,
+      "ttftMs": 798.1026980000024,
+      "ttftMaxMs": 798.1026980000024,
+      "scale": 1,
+      "effPct": 100,
+      "failed": 0,
+      "seconds": 6.296381741000019,
+      "raw": [
+        {
+          "ttftMs": 798.1026980000024,
+          "totalMs": 6296.083074000024,
+          "promptTokens": 113,
+          "outTokens": 192,
+          "reasoningTokens": 156,
+          "approximate": false,
+          "singleChunk": false,
+          "prefillTps": 141.58578875020876,
+          "genTps": 34.740029417667614,
+          "peakTps": 36.188481675392666,
+          "content": "# Distributed Systems: Architecture, Theory, and Practice\n\n## Introduction: The Nature of Distributed Computing\n\nA distributed system is a collection of independent computational nodes that coordinate their actions by",
+          "toolCalls": [],
+          "finishReason": "length"
+        }
+      ]
+    },
+    {
+      "phase": "concurrent",
+      "slots": 2,
+      "aggTps": 42.18400468136462,
+      "outTotal": 384,
+      "overlap": 1.979626615768236,
+      "slotTps": 24.480655998764192,
+      "ttftMs": 1284.0911014999874,
+      "ttftMaxMs": 1347.9123069999914,
+      "scale": 1.3833676918646016,
+      "effPct": 69.16838459323009,
+      "failed": 0,
+      "seconds": 9.102976422000006,
+      "raw": [
+        {
+          "ttftMs": 1220.2698959999834,
+          "totalMs": 9070.247950999998,
+          "promptTokens": 113,
+          "outTokens": 192,
+          "reasoningTokens": 189,
+          "approximate": false,
+          "singleChunk": false,
+          "prefillTps": 92.60246472555899,
+          "genTps": 24.33127821017834,
+          "peakTps": 26.41269841269841,
+          "content": "",
+          "toolCalls": [],
+          "finishReason": "length"
+        },
+        {
+          "ttftMs": 1347.9123069999914,
+          "totalMs": 9102.672274000011,
+          "promptTokens": 113,
+          "outTokens": 192,
+          "reasoningTokens": 18,
+          "approximate": false,
+          "singleChunk": false,
+          "prefillTps": 83.83334688255853,
+          "genTps": 24.630033787350044,
+          "peakTps": 26.13612565445026,
+          "content": "# Distributed Systems: Theory, Practice, and the Architecture of Trust\n\n## Introduction: The Problem of Many Machines\n\nA distributed system is, at its simplest, a collection of independent computers that appear to its users as a single coherent system. That definition, deceptively compact, contains the entire tension of the field. The computers are independent — they have their own memory, their own clocks, their own failures — yet they must cooperate so convincingly that the seams between them disappear. Every hard problem in distributed computing flows from this tension. Consistency is hard because there is no shared clock. Fault tolerance is hard because a machine cannot distinguish a slow peer from a dead one. Scalability is easy to promise and hard to deliver because coordination costs grow faster than the resources being coordinated.\n\nWhat distinguishes distributed systems from ordinary software engineering is not merely scale, though",
+          "toolCalls": [],
+          "finishReason": "length"
+        }
+      ]
+    },
+    {
+      "phase": "concurrent",
+      "slots": 4,
+      "aggTps": null,
+      "outTotal": 0,
+      "overlap": null,
+      "slotTps": null,
+      "ttftMs": null,
+      "ttftMaxMs": null,
+      "scale": 0,
+      "effPct": 0,
+      "failed": 4,
+      "seconds": 180.056287264,
+      "raw": []
+    }
+  ]
+}

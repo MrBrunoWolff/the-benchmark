@@ -1,0 +1,135 @@
+{
+  "id": "3fca8d82-9cb9-41e8-a8c8-5510dfe34a1e",
+  "task_name": "csv-parser",
+  "trial_name": "csv-parser__28UGNvT",
+  "trial_uri": "file:///home/mrbru/personal/the-benchmark/out/studio/884f2811-fc21-4448-af95-a5a65be2fa02/job/csv-parser__28UGNvT",
+  "task_id": {
+    "path": "/home/mrbru/personal/the-benchmark/tasks/local-v1/csv-parser"
+  },
+  "source": null,
+  "task_checksum": "5fbb2bd00849190c0cfa28eefa196dba6fe14fe9fdbc500eca2a6a89c1941c35",
+  "config": {
+    "task": {
+      "path": "/home/mrbru/personal/the-benchmark/tasks/local-v1/csv-parser",
+      "git_url": null,
+      "git_commit_id": null,
+      "name": null,
+      "ref": null,
+      "overwrite": false,
+      "download_dir": null,
+      "source": null
+    },
+    "trial_name": "csv-parser__28UGNvT",
+    "trials_dir": "/home/mrbru/personal/the-benchmark/out/studio/884f2811-fc21-4448-af95-a5a65be2fa02/job",
+    "install_only": false,
+    "timeout_multiplier": 1.0,
+    "agent_timeout_multiplier": null,
+    "verifier_timeout_multiplier": null,
+    "agent_setup_timeout_multiplier": null,
+    "environment_build_timeout_multiplier": null,
+    "agent": {
+      "name": null,
+      "import_path": "benchmark_harness:BenchmarkPi",
+      "model_name": "openai/thinkingmachines/inkling-2-mini",
+      "n_concurrent": null,
+      "concurrency_group": null,
+      "skills": [],
+      "override_timeout_sec": 900.0,
+      "override_setup_timeout_sec": null,
+      "max_timeout_sec": null,
+      "resume_trajectory": false,
+      "load_trajectory": null,
+      "extra_allowed_hosts": [],
+      "kwargs": {
+        "version": "1.0.4",
+        "model_api": "openai-completions",
+        "max_turns": 24,
+        "max_tokens": 8192,
+        "context_window": 46080,
+        "temperature": 0,
+        "reasoning": "none"
+      },
+      "env": {
+        "OPENAI_BASE_URL": "http://host.docker.internal:1234/v1"
+      },
+      "mcp_servers": []
+    },
+    "user_agent": null,
+    "environment": {
+      "type": "docker",
+      "import_path": null,
+      "force_build": false,
+      "delete": true,
+      "stream": false,
+      "cpu_enforcement_policy": "auto",
+      "memory_enforcement_policy": "auto",
+      "override_cpus": null,
+      "override_memory_mb": null,
+      "override_storage_mb": null,
+      "override_gpus": null,
+      "override_tpu": null,
+      "mounts": null,
+      "extra_docker_compose": [],
+      "kwargs": {},
+      "extra_allowed_hosts": []
+    },
+    "verifier": {
+      "override_timeout_sec": null,
+      "max_timeout_sec": null,
+      "disable": false
+    },
+    "artifacts": [],
+    "extra_instruction_paths": [],
+    "extra_instructions": [],
+    "job_id": "d4ea4d45-ba5d-4835-8e63-4c04daf6fa19",
+    "source_trial": null
+  },
+  "agent_info": {
+    "name": "pi",
+    "version": "1.0.4",
+    "model_info": {
+      "name": "thinkingmachines/inkling-2-mini",
+      "provider": "openai"
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 0,
+    "n_cache_tokens": 0,
+    "n_output_tokens": 0,
+    "cost_usd": null,
+    "model_usage": {
+      "benchmark-local/thinkingmachines/inkling-2-mini": {
+        "n_input_tokens": 0,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 0,
+        "cost_usd": null
+      }
+    },
+    "rollout_details": null,
+    "metadata": null
+  },
+  "verifier_result": null,
+  "verifier_environment_mode": "separate",
+  "exception_info": {
+    "exception_type": "RuntimeError",
+    "exception_message": "Local model request failed: terminated",
+    "exception_traceback": "Traceback (most recent call last):\n  File \"/home/mrbru/personal/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 500, in run\n    await self._run()\n  File \"/home/mrbru/personal/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 40, in _run\n    await self._run_agent()\n  File \"/home/mrbru/personal/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 76, in _run_agent\n    await self._run_agent_phase(\n  File \"/home/mrbru/personal/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 651, in _run_agent_phase\n    await asyncio.wait_for(\n  File \"/home/mrbru/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/home/mrbru/personal/the-benchmark/harness/benchmark_harness.py\", line 107, in run\n    check_pi_result(result.return_code, result.stdout)\n  File \"/home/mrbru/personal/the-benchmark/harness/pi_protocol.py\", line 30, in check_pi_result\n    raise RuntimeError(\nRuntimeError: Local model request failed: terminated\n",
+    "occurred_at": "2026-12-07T19:08:41.689597Z"
+  },
+  "started_at": "2026-12-07T19:03:30.840478Z",
+  "finished_at": "2026-12-07T19:08:46.110683Z",
+  "environment_setup": {
+    "started_at": "2026-12-07T19:03:30.841423Z",
+    "finished_at": "2026-12-07T19:03:36.325513Z"
+  },
+  "agent_setup": {
+    "started_at": "2026-12-07T19:03:36.325538Z",
+    "finished_at": "2026-12-07T19:03:36.899232Z"
+  },
+  "agent_execution": {
+    "started_at": "2026-12-07T19:03:36.899315Z",
+    "finished_at": "2026-12-07T19:08:41.041989Z"
+  },
+  "verifier": null,
+  "step_results": null
+}

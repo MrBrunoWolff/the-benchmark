@@ -1,0 +1,60 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "01a251e8-b76e-738a-ad8c-b5fb16251111",
+  "agent": {
+    "name": "pi",
+    "version": "1.0.4",
+    "model_name": "benchmark-local/thinkingmachines/inkling-2-mini"
+  },
+  "steps": [
+    {
+      "step_id": 1,
+      "timestamp": "2026-12-07T19:08:55.601Z",
+      "source": "user",
+      "message": "Read /app/tickets.json and /app/policy.md. Write /app/triage.json as an array of objects with exactly id, department, priority, and refund_requested. Include every input ticket exactly once, retaining input order. Apply the policy to the ticket text. This is a decision task: a script is optional; the final JSON artifact is what matters. Use only local files; do not access external services.",
+      "extra": {
+        "pi_event_id": "1a2024c3",
+        "pi_parent_id": "006bb7ed"
+      }
+    },
+    {
+      "step_id": 2,
+      "timestamp": "2026-12-07T19:13:56.384Z",
+      "source": "agent",
+      "model_name": "benchmark-local/thinkingmachines/inkling-2-mini",
+      "message": "",
+      "metrics": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "cached_tokens": 0,
+        "extra": {
+          "cache_write_tokens": 0,
+          "reasoning_tokens": 0,
+          "pi_total_tokens": 0
+        }
+      },
+      "llm_call_count": 1,
+      "extra": {
+        "pi_event_id": "66622ced",
+        "pi_parent_id": "1a2024c3",
+        "provider": "benchmark-local",
+        "api": "openai-completions",
+        "response_id": null,
+        "response_model": null,
+        "stop_reason": "error",
+        "raw_stop_reason": null
+      }
+    }
+  ],
+  "final_metrics": {
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_cached_tokens": 0,
+    "total_steps": 2,
+    "extra": {
+      "cache_write_tokens": 0,
+      "reasoning_tokens": 0,
+      "pi_total_tokens": 0
+    }
+  }
+}

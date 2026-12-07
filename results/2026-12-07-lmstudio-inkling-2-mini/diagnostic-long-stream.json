@@ -1,0 +1,216 @@
+{
+  "id": "c3fcf08c-2165-417d-8f31-22abf7ef3a71",
+  "status": "completed",
+  "createdAt": "2026-12-07T19:14:05.792Z",
+  "config": {
+    "kind": "tasks",
+    "endpoint": "http://localhost:1234",
+    "model": "thinkingmachines/inkling-2-mini",
+    "tasks": [
+      "money-split"
+    ],
+    "repeats": 1,
+    "maxTurns": 24,
+    "maxTokens": 8192,
+    "contextWindow": 46080,
+    "timeout": 900,
+    "reasoning": "none",
+    "temperature": 0,
+    "phases": [
+      "prefill",
+      "generation"
+    ],
+    "sizes": [
+      256,
+      2048,
+      8192
+    ],
+    "depths": [
+      0
+    ],
+    "concurrency": [
+      1,
+      2,
+      4
+    ],
+    "genTokens": 256
+  },
+  "backend": {
+    "serverVersion": null,
+    "model": {
+      "id": "thinkingmachines/inkling-2-mini",
+      "object": "model",
+      "type": "vlm",
+      "publisher": "thinkingmachines",
+      "arch": "inkling2_loop",
+      "compatibility_type": "gguf",
+      "quantization": "Q4_K_M",
+      "state": "loaded",
+      "max_context_length": 1048576,
+      "loaded_context_length": 46080,
+      "capabilities": [
+        "tool_use"
+      ]
+    },
+    "capturedAt": "2026-12-07T19:14:05.791Z"
+  },
+  "hardware": {
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+    "cpuCount": 16,
+    "memoryBytes": 33610903552
+  },
+  "versions": {
+    "studio": "0.6.0",
+    "harbor": "0.24.0",
+    "pi": "1.0.4",
+    "agentNative": "0.226.0",
+    "adapter": "2"
+  },
+  "suite": "local-v1@1.0.0",
+  "taskHashes": {
+    "money-split": "e4083db04c6cfd5d1dc75b39f52643d87a0a461ed7df217e29c5116bd420491f"
+  },
+  "trials": [
+    {
+      "id": "money-split__Cs2dj47",
+      "task": "money-split",
+      "status": "passed",
+      "reward": 1,
+      "checks": {
+        "schemaVersion": 1,
+        "complete": true,
+        "source": "verifier",
+        "checks": [
+          {
+            "id": "valid-1",
+            "label": "Split 100 cents among 3 people",
+            "status": "passed"
+          },
+          {
+            "id": "valid-2",
+            "label": "Split 1 cents among 4 people",
+            "status": "passed"
+          },
+          {
+            "id": "valid-3",
+            "label": "Split 0 cents among 2 people",
+            "status": "passed"
+          },
+          {
+            "id": "valid-4",
+            "label": "Split 101 cents among 1 people",
+            "status": "passed"
+          },
+          {
+            "id": "valid-5",
+            "label": "Split 99999 cents among 11 people",
+            "status": "passed"
+          },
+          {
+            "id": "valid-6",
+            "label": "Split 9007199254740991 cents among 7 people",
+            "status": "passed"
+          },
+          {
+            "id": "valid-7",
+            "label": "Split 42 cents among 10000 people",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-1",
+            "label": "Reject total=-1, people=2",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-2",
+            "label": "Reject total=1.1, people=2",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-3",
+            "label": "Reject total=100, people=0",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-4",
+            "label": "Reject total=100, people=-1",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-5",
+            "label": "Reject total=100, people=1.5",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-6",
+            "label": "Reject total=100, people=10001",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-7",
+            "label": "Reject total=Infinity, people=2",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-8",
+            "label": "Reject total=\"100\", people=2",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-9",
+            "label": "Reject total=100, people=\"2\"",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-10",
+            "label": "Reject total=9007199254740992, people=2",
+            "status": "passed"
+          }
+        ],
+        "evaluatedAt": "2026-12-07T19:16:57.456Z",
+        "verifierHash": "6febd086e54f18309b89ecbe02b9687b49640d37368d6720ed26d0a0a756d742"
+      },
+      "seconds": 151.935,
+      "setupSeconds": 5.492,
+      "inputTokens": 9210,
+      "outputTokens": 1681,
+      "budgetExhausted": false,
+      "outputBudgetExhausted": false,
+      "lastStopReason": "stop",
+      "thinkingObserved": true,
+      "requestReasoningEffort": "none",
+      "toolErrors": [],
+      "error": null,
+      "checksum": "b54d3c203016d8463e35d261f5e04971802bed5a94a215c589747465c0a64541",
+      "agentVersion": "1.0.4",
+      "resultFile": "job/money-split__Cs2dj47/result.json"
+    }
+  ],
+  "summary": {
+    "expected": 1,
+    "completed": 1,
+    "passed": 1,
+    "failed": 0,
+    "setupErrors": 0,
+    "errors": 0,
+    "successRate": 1,
+    "checks": {
+      "passed": 17,
+      "failed": 0,
+      "total": 17,
+      "rate": 1,
+      "reportedAttempts": 1,
+      "expectedAttempts": 1,
+      "replayedAttempts": 0
+    },
+    "medianSeconds": 151.935,
+    "inputTokens": 9210,
+    "outputTokens": 1681
+  },
+  "startedAt": "2026-12-07T19:14:05.795Z",
+  "exitCode": 0,
+  "finishedAt": "2026-12-07T19:17:01.645Z",
+  "seconds": 175.85
+}

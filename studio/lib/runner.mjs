@@ -33,7 +33,9 @@ export async function discoverModels(endpoint) {
   try {
     const native = await request('/api/v0/models');
     if (!Array.isArray(native.data)) throw new Error('Not LM Studio');
-    models = native.data.filter(m => m.type === 'llm' && m.state === 'loaded').map(m => ({ id: m.id, loaded: true }));
+    models = native.data
+      .filter(m => (m.type === 'llm' || m.type === 'vlm') && m.state === 'loaded')
+      .map(m => ({ id: m.id, loaded: true }));
   } catch {
     const data = await request('/v1/models');
     models = (data.data || []).map(m => ({ id: m.id, loaded: null }));

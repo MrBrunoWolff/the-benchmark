@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "complete": true,
+  "checks": [
+    {
+      "id": "json",
+      "label": "Artifact is valid JSON",
+      "status": "passed"
+    },
+    {
+      "id": "structure",
+      "label": "Exactly six tickets in an array",
+      "status": "passed"
+    },
+    {
+      "id": "t1",
+      "label": "Ticket t1: department, priority, refund and input order",
+      "status": "passed"
+    },
+    {
+      "id": "t2",
+      "label": "Ticket t2: department, priority, refund and input order",
+      "status": "passed"
+    },
+    {
+      "id": "t3",
+      "label": "Ticket t3: department, priority, refund and input order",
+      "status": "passed"
+    },
+    {
+      "id": "t4",
+      "label": "Ticket t4: department, priority, refund and input order",
+      "status": "passed"
+    },
+    {
+      "id": "t5",
+      "label": "Ticket t5: department, priority, refund and input order",
+      "status": "passed"
+    },
+    {
+      "id": "t6",
+      "label": "Ticket t6: department, priority, refund and input order",
+      "status": "passed"
+    }
+  ],
+  "verifierHash": "ac889c4709af76d059276c39c3f405d1f4a3d2e49b0b80ae9492364c0558c56d",
+  "evaluatedAt": "2026-12-07T19:36:52.520Z"
+}

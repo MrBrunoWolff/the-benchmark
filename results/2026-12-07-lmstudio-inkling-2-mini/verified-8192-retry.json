@@ -1,0 +1,396 @@
+{
+  "id": "b6644c81-2bbc-409b-ac05-c4f41edb083e",
+  "status": "completed",
+  "createdAt": "2026-12-07T19:17:14.958Z",
+  "config": {
+    "kind": "tasks",
+    "endpoint": "http://localhost:1234",
+    "model": "thinkingmachines/inkling-2-mini",
+    "tasks": [
+      "money-split",
+      "csv-parser",
+      "ticket-triage"
+    ],
+    "repeats": 1,
+    "maxTurns": 24,
+    "maxTokens": 8192,
+    "contextWindow": 46080,
+    "timeout": 900,
+    "reasoning": "none",
+    "temperature": 0,
+    "phases": [
+      "prefill",
+      "generation"
+    ],
+    "sizes": [
+      256,
+      2048,
+      8192
+    ],
+    "depths": [
+      0
+    ],
+    "concurrency": [
+      1,
+      2,
+      4
+    ],
+    "genTokens": 256
+  },
+  "backend": {
+    "serverVersion": null,
+    "model": {
+      "id": "thinkingmachines/inkling-2-mini",
+      "object": "model",
+      "type": "vlm",
+      "publisher": "thinkingmachines",
+      "arch": "inkling2_loop",
+      "compatibility_type": "gguf",
+      "quantization": "Q4_K_M",
+      "state": "loaded",
+      "max_context_length": 1048576,
+      "loaded_context_length": 46080,
+      "capabilities": [
+        "tool_use"
+      ]
+    },
+    "capturedAt": "2026-12-07T19:17:14.958Z"
+  },
+  "hardware": {
+    "platform": "linux",
+    "architecture": "x64",
+    "cpu": "AMD Ryzen 7 5800X3D 8-Core Processor",
+    "cpuCount": 16,
+    "memoryBytes": 33610903552
+  },
+  "versions": {
+    "studio": "0.6.0",
+    "harbor": "0.24.0",
+    "pi": "1.0.4",
+    "agentNative": "0.226.0",
+    "adapter": "2"
+  },
+  "suite": "local-v1@1.0.0",
+  "taskHashes": {
+    "money-split": "e4083db04c6cfd5d1dc75b39f52643d87a0a461ed7df217e29c5116bd420491f",
+    "csv-parser": "20fe2cd321248ef6dc0ebaa65cd906a805628cea42c0f88bfdbfd4c808819760",
+    "ticket-triage": "4e688ae370518f8e1b8759622a981e77f058beb39879992375a81ab4b86697d2"
+  },
+  "trials": [
+    {
+      "id": "csv-parser__JmvtMpK",
+      "task": "csv-parser",
+      "status": "error",
+      "reward": 1,
+      "checks": {
+        "schemaVersion": 1,
+        "complete": true,
+        "source": "verifier",
+        "checks": [
+          {
+            "id": "csv-1",
+            "label": "Empty input",
+            "status": "passed"
+          },
+          {
+            "id": "csv-2",
+            "label": "Comma-separated records",
+            "status": "passed"
+          },
+          {
+            "id": "csv-3",
+            "label": "CRLF records and trailing separator",
+            "status": "passed"
+          },
+          {
+            "id": "csv-4",
+            "label": "Quoted comma",
+            "status": "passed"
+          },
+          {
+            "id": "csv-5",
+            "label": "Escaped double quotes",
+            "status": "passed"
+          },
+          {
+            "id": "csv-6",
+            "label": "Quoted LF newline",
+            "status": "passed"
+          },
+          {
+            "id": "csv-7",
+            "label": "Trailing empty fields",
+            "status": "passed"
+          },
+          {
+            "id": "csv-8",
+            "label": "No extra row after trailing newline",
+            "status": "passed"
+          },
+          {
+            "id": "csv-9",
+            "label": "Spaces and empty quoted fields",
+            "status": "passed"
+          },
+          {
+            "id": "csv-10",
+            "label": "Quoted CRLF newline",
+            "status": "passed"
+          },
+          {
+            "id": "csv-11",
+            "label": "Single empty quoted field",
+            "status": "passed"
+          },
+          {
+            "id": "csv-12",
+            "label": "Single empty record",
+            "status": "passed"
+          },
+          {
+            "id": "unclosed-quote",
+            "label": "Reject unclosed quoted field",
+            "status": "passed"
+          }
+        ],
+        "evaluatedAt": "2026-12-07T19:34:35.224Z",
+        "verifierHash": "ee57085a94d0499764337ea70f91dcda1febd2cef40317d8698264fd7ff1449f"
+      },
+      "seconds": 900.101,
+      "setupSeconds": 5.472,
+      "inputTokens": 11795,
+      "outputTokens": 11211,
+      "budgetExhausted": false,
+      "outputBudgetExhausted": false,
+      "lastStopReason": "toolUse",
+      "thinkingObserved": true,
+      "requestReasoningEffort": "none",
+      "toolErrors": [
+        {
+          "tool": "bash",
+          "message": "/bin/bash: line 1: python3: command not found\n\n\nCommand exited with code 127"
+        }
+      ],
+      "error": {
+        "type": "AgentTimeoutError",
+        "message": "Agent execution timed out after 900.0 seconds"
+      },
+      "checksum": "5fbb2bd00849190c0cfa28eefa196dba6fe14fe9fdbc500eca2a6a89c1941c35",
+      "agentVersion": "1.0.4",
+      "resultFile": "job/csv-parser__JmvtMpK/result.json"
+    },
+    {
+      "id": "money-split__6faSESZ",
+      "task": "money-split",
+      "status": "passed",
+      "reward": 1,
+      "checks": {
+        "schemaVersion": 1,
+        "complete": true,
+        "source": "verifier",
+        "checks": [
+          {
+            "id": "valid-1",
+            "label": "Split 100 cents among 3 people",
+            "status": "passed"
+          },
+          {
+            "id": "valid-2",
+            "label": "Split 1 cents among 4 people",
+            "status": "passed"
+          },
+          {
+            "id": "valid-3",
+            "label": "Split 0 cents among 2 people",
+            "status": "passed"
+          },
+          {
+            "id": "valid-4",
+            "label": "Split 101 cents among 1 people",
+            "status": "passed"
+          },
+          {
+            "id": "valid-5",
+            "label": "Split 99999 cents among 11 people",
+            "status": "passed"
+          },
+          {
+            "id": "valid-6",
+            "label": "Split 9007199254740991 cents among 7 people",
+            "status": "passed"
+          },
+          {
+            "id": "valid-7",
+            "label": "Split 42 cents among 10000 people",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-1",
+            "label": "Reject total=-1, people=2",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-2",
+            "label": "Reject total=1.1, people=2",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-3",
+            "label": "Reject total=100, people=0",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-4",
+            "label": "Reject total=100, people=-1",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-5",
+            "label": "Reject total=100, people=1.5",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-6",
+            "label": "Reject total=100, people=10001",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-7",
+            "label": "Reject total=Infinity, people=2",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-8",
+            "label": "Reject total=\"100\", people=2",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-9",
+            "label": "Reject total=100, people=\"2\"",
+            "status": "passed"
+          },
+          {
+            "id": "invalid-10",
+            "label": "Reject total=9007199254740992, people=2",
+            "status": "passed"
+          }
+        ],
+        "evaluatedAt": "2026-12-07T19:19:12.649Z",
+        "verifierHash": "6febd086e54f18309b89ecbe02b9687b49640d37368d6720ed26d0a0a756d742"
+      },
+      "seconds": 99.52,
+      "setupSeconds": 5.236,
+      "inputTokens": 9122,
+      "outputTokens": 1664,
+      "budgetExhausted": false,
+      "outputBudgetExhausted": false,
+      "lastStopReason": "stop",
+      "thinkingObserved": true,
+      "requestReasoningEffort": "none",
+      "toolErrors": [],
+      "error": null,
+      "checksum": "b54d3c203016d8463e35d261f5e04971802bed5a94a215c589747465c0a64541",
+      "agentVersion": "1.0.4",
+      "resultFile": "job/money-split__6faSESZ/result.json"
+    },
+    {
+      "id": "ticket-triage__YijxUYg",
+      "task": "ticket-triage",
+      "status": "passed",
+      "reward": 1,
+      "checks": {
+        "schemaVersion": 1,
+        "complete": true,
+        "source": "verifier",
+        "checks": [
+          {
+            "id": "json",
+            "label": "Artifact is valid JSON",
+            "status": "passed"
+          },
+          {
+            "id": "structure",
+            "label": "Exactly six tickets in an array",
+            "status": "passed"
+          },
+          {
+            "id": "t1",
+            "label": "Ticket t1: department, priority, refund and input order",
+            "status": "passed"
+          },
+          {
+            "id": "t2",
+            "label": "Ticket t2: department, priority, refund and input order",
+            "status": "passed"
+          },
+          {
+            "id": "t3",
+            "label": "Ticket t3: department, priority, refund and input order",
+            "status": "passed"
+          },
+          {
+            "id": "t4",
+            "label": "Ticket t4: department, priority, refund and input order",
+            "status": "passed"
+          },
+          {
+            "id": "t5",
+            "label": "Ticket t5: department, priority, refund and input order",
+            "status": "passed"
+          },
+          {
+            "id": "t6",
+            "label": "Ticket t6: department, priority, refund and input order",
+            "status": "passed"
+          }
+        ],
+        "evaluatedAt": "2026-12-07T19:36:52.520Z",
+        "verifierHash": "ac889c4709af76d059276c39c3f405d1f4a3d2e49b0b80ae9492364c0558c56d"
+      },
+      "seconds": 115.877,
+      "setupSeconds": 5.332,
+      "inputTokens": 10148,
+      "outputTokens": 1103,
+      "budgetExhausted": false,
+      "outputBudgetExhausted": false,
+      "lastStopReason": "stop",
+      "thinkingObserved": true,
+      "requestReasoningEffort": "none",
+      "toolErrors": [
+        {
+          "tool": "bash",
+          "message": "/bin/bash: line 11: python3: command not found\n\n\nCommand exited with code 127"
+        }
+      ],
+      "error": null,
+      "checksum": "53b7675408cfd2435172785d67b95680326a1327896e40ac5f6986da8394466a",
+      "agentVersion": "1.0.4",
+      "resultFile": "job/ticket-triage__YijxUYg/result.json"
+    }
+  ],
+  "summary": {
+    "expected": 3,
+    "completed": 3,
+    "passed": 2,
+    "failed": 0,
+    "setupErrors": 0,
+    "errors": 1,
+    "successRate": 1,
+    "checks": {
+      "passed": 38,
+      "failed": 0,
+      "total": 38,
+      "rate": 1,
+      "reportedAttempts": 3,
+      "expectedAttempts": 3,
+      "replayedAttempts": 0
+    },
+    "medianSeconds": 115.877,
+    "inputTokens": 31065,
+    "outputTokens": 13978
+  },
+  "startedAt": "2026-12-07T19:17:14.961Z",
+  "exitCode": 0,
+  "finishedAt": "2026-12-07T19:36:56.712Z",
+  "seconds": 1181.751
+}

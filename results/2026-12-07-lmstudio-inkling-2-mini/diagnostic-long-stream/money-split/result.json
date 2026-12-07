@@ -1,0 +1,137 @@
+{
+  "id": "6b6d9c05-ac24-42f4-ba5b-b50ec79a7bf4",
+  "task_name": "money-split",
+  "trial_name": "money-split__Cs2dj47",
+  "trial_uri": "file:///home/mrbru/personal/the-benchmark/out/inkling-20261207/diagnostic-studio/c3fcf08c-2165-417d-8f31-22abf7ef3a71/job/money-split__Cs2dj47",
+  "task_id": {
+    "path": "/home/mrbru/personal/_scripts-tmp/fleet-update-20261207/follow-up/inkling-diagnostic/tasks/local-v1/money-split"
+  },
+  "source": null,
+  "task_checksum": "b54d3c203016d8463e35d261f5e04971802bed5a94a215c589747465c0a64541",
+  "config": {
+    "task": {
+      "path": "/home/mrbru/personal/_scripts-tmp/fleet-update-20261207/follow-up/inkling-diagnostic/tasks/local-v1/money-split",
+      "git_url": null,
+      "git_commit_id": null,
+      "name": null,
+      "ref": null,
+      "overwrite": false,
+      "download_dir": null,
+      "source": null
+    },
+    "trial_name": "money-split__Cs2dj47",
+    "trials_dir": "/home/mrbru/personal/the-benchmark/out/inkling-20261207/diagnostic-studio/c3fcf08c-2165-417d-8f31-22abf7ef3a71/job",
+    "install_only": false,
+    "timeout_multiplier": 1.0,
+    "agent_timeout_multiplier": null,
+    "verifier_timeout_multiplier": null,
+    "agent_setup_timeout_multiplier": null,
+    "environment_build_timeout_multiplier": null,
+    "agent": {
+      "name": null,
+      "import_path": "benchmark_harness:BenchmarkPi",
+      "model_name": "openai/thinkingmachines/inkling-2-mini",
+      "n_concurrent": null,
+      "concurrency_group": null,
+      "skills": [],
+      "override_timeout_sec": 900.0,
+      "override_setup_timeout_sec": null,
+      "max_timeout_sec": null,
+      "resume_trajectory": false,
+      "load_trajectory": null,
+      "extra_allowed_hosts": [],
+      "kwargs": {
+        "version": "1.0.4",
+        "model_api": "openai-completions",
+        "max_turns": 24,
+        "max_tokens": 8192,
+        "context_window": 46080,
+        "temperature": 0,
+        "reasoning": "none"
+      },
+      "env": {
+        "OPENAI_BASE_URL": "http://host.docker.internal:1234/v1"
+      },
+      "mcp_servers": []
+    },
+    "user_agent": null,
+    "environment": {
+      "type": "docker",
+      "import_path": null,
+      "force_build": false,
+      "delete": true,
+      "stream": false,
+      "cpu_enforcement_policy": "auto",
+      "memory_enforcement_policy": "auto",
+      "override_cpus": null,
+      "override_memory_mb": null,
+      "override_storage_mb": null,
+      "override_gpus": null,
+      "override_tpu": null,
+      "mounts": null,
+      "extra_docker_compose": [],
+      "kwargs": {},
+      "extra_allowed_hosts": []
+    },
+    "verifier": {
+      "override_timeout_sec": null,
+      "max_timeout_sec": null,
+      "disable": false
+    },
+    "artifacts": [],
+    "extra_instruction_paths": [],
+    "extra_instructions": [],
+    "job_id": "d777534f-3c00-4244-933c-8d20401c1e15",
+    "source_trial": null
+  },
+  "agent_info": {
+    "name": "pi",
+    "version": "1.0.4",
+    "model_info": {
+      "name": "thinkingmachines/inkling-2-mini",
+      "provider": "openai"
+    }
+  },
+  "agent_result": {
+    "n_input_tokens": 9210,
+    "n_cache_tokens": 0,
+    "n_output_tokens": 1681,
+    "cost_usd": null,
+    "model_usage": {
+      "benchmark-local/thinkingmachines/inkling-2-mini": {
+        "n_input_tokens": 9210,
+        "n_cache_tokens": 0,
+        "n_output_tokens": 1681,
+        "cost_usd": null
+      }
+    },
+    "rollout_details": null,
+    "metadata": null
+  },
+  "verifier_result": {
+    "rewards": {
+      "reward": 1.0
+    }
+  },
+  "verifier_environment_mode": "separate",
+  "exception_info": null,
+  "started_at": "2026-12-07T19:14:06.972298Z",
+  "finished_at": "2026-12-07T19:17:01.568640Z",
+  "environment_setup": {
+    "started_at": "2026-12-07T19:14:07.006612Z",
+    "finished_at": "2026-12-07T19:14:12.498021Z"
+  },
+  "agent_setup": {
+    "started_at": "2026-12-07T19:14:12.498072Z",
+    "finished_at": "2026-12-07T19:14:13.246739Z"
+  },
+  "agent_execution": {
+    "started_at": "2026-12-07T19:14:13.246850Z",
+    "finished_at": "2026-12-07T19:16:45.181340Z"
+  },
+  "verifier": {
+    "started_at": "2026-12-07T19:16:50.246799Z",
+    "finished_at": "2026-12-07T19:17:01.568627Z"
+  },
+  "step_results": null
+}
