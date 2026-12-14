@@ -77,15 +77,15 @@ describe.each(['bun', 'node'])('System One under %s', (runtime) => {
     expect(r.stdout + r.html + JSON.stringify(r.result)).not.toContain(KEY);
   });
 
-  test('Clef and Clef-flash use the native schema, Cloudflare envelope, and separate report models', async () => {
+  test('All three Clef models use the native schema, Cloudflare envelope, and separate report models', async () => {
     mode = 'good'; requests = [];
-    const r = await run(runtime, ['--system-one-providers', 'jev,clef,clef-flash', '--clef-url', base]);
+    const r = await run(runtime, ['--system-one-providers', 'jev,clef,clef-2,clef-flash', '--clef-url', base]);
     expect(r.code, r.stderr).toBe(0);
-    expect(requests).toHaveLength(12);
+    expect(requests).toHaveLength(16);
     const clef = requests.filter((request) => request.path.includes('/ai/run/'));
-    expect(clef).toHaveLength(8);
-    expect(clef.every((request) => request.auth === `Bearer ${KEY}` && ['clef', 'clef-flash'].includes(request.body.model))).toBe(true);
-    expect(r.result.summaries.map((summary: any) => summary.model)).toEqual(['jev-latest', 'clef', 'clef-flash']);
+    expect(clef).toHaveLength(12);
+    expect(clef.every((request) => request.auth === `Bearer ${KEY}` && ['clef', 'clef-2', 'clef-flash'].includes(request.body.model))).toBe(true);
+    expect(r.result.summaries.map((summary: any) => summary.model)).toEqual(['jev-latest', 'clef', 'clef-2', 'clef-flash']);
     expect(r.result.summaries.every((summary: any) => summary.accuracyPct === 100 && summary.failed === 0)).toBe(true);
     expect(r.stdout + r.html + JSON.stringify(r.result)).not.toContain(KEY);
   });

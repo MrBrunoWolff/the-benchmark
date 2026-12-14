@@ -105,8 +105,8 @@ let target, base;
 try {
   if (hasSystemOne) {
     if (!Number.isInteger(runs) || runs < 1) throw new Error('--runs must be a positive integer');
-    if (systemOneProviders.some((p) => !['local', 'jev', 'clef', 'clef-flash'].includes(p))) {
-      throw new Error('--system-one-providers must contain local, jev, clef, or clef-flash');
+    if (systemOneProviders.some((p) => !['local', 'jev', 'clef', 'clef-2', 'clef-flash'].includes(p))) {
+      throw new Error('--system-one-providers must contain local, jev, clef, clef-2, or clef-flash');
     }
     if (!(Number(args['turn-timeout'] ?? 180) > 0) || !Number.isFinite(Number(args['turn-timeout'] ?? 180))) {
       throw new Error('--turn-timeout must be positive and finite');
@@ -114,7 +114,7 @@ try {
     if (!Number.isInteger(Number(args['system-one-tokens'] ?? 1024)) || Number(args['system-one-tokens'] ?? 1024) < 1) {
       throw new Error('--system-one-tokens must be a positive integer');
     }
-    if (systemOneProviders.some((provider) => provider === 'clef' || provider === 'clef-flash')) {
+    if (systemOneProviders.some((provider) => provider === 'clef' || provider === 'clef-2' || provider === 'clef-flash')) {
       cloudflareKey = readConfig('CLOUDFLARE_API_TOKEN');
       cloudflareAccount = readConfig('CLOUDFLARE_ACCOUNT_ID');
       if (!cloudflareKey || cloudflareKey === 'your-token-here' || !/^[a-f0-9]{32}$/i.test(cloudflareAccount)) {
@@ -1242,7 +1242,7 @@ async function decisionRequest(provider, state, questions) {
   const started = performance.now();
   try {
     const local = provider === 'local';
-    const clef = provider === 'clef' || provider === 'clef-flash';
+    const clef = provider === 'clef' || provider === 'clef-2' || provider === 'clef-flash';
     const body = local ? {
       model, temperature: 0, stream: false, max_tokens: Number(args['system-one-tokens'] ?? 1024),
       ...(reasoning ? { reasoning_effort: reasoning } : {}),
