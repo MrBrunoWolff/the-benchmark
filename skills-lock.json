@@ -5,15 +5,15 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/code-review/SKILL.md",
-      "computedHash": "0754aabfc90c431bd4c6136283c4f950deaec881673747d2e4ea01c5d6081e39",
-      "commit": "5da0a4333732cf4228a9a8cdb3559d0032ae96ef"
+      "computedHash": "1bcd7a01fbe7aac807def8ae9248b2c30ee8ccf0c4b66971de1b2f44eb8fcd9f",
+      "commit": "4cf254eb8ad1036500595515332f8b3030c25cce"
     },
     "security-audit": {
       "source": "cloudflare/security-audit-skill",
       "sourceType": "github",
       "skillPath": "skills/security-audit/SKILL.md",
-      "computedHash": "3ca75b62890e3822a1e9d4adc623f33ea36a9cb22c9a0e97d2c4e7d478958e46",
-      "commit": "7b3fe06630fed9f0f613164e3482ff68eb3731a9"
+      "computedHash": "df0d54d306c357ffbca083c3a88f8344086636c4a3affedb40eddabea4bd2aac",
+      "commit": "8304034de403082b389a20eeef0e19ad4bc2078c"
     },
     "typesafe-ai": {
       "source": "typesafe-ai/skills",
