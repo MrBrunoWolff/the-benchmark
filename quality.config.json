@@ -1,6 +1,6 @@
 {
   "tier": "rich",
-  "bun": "1.4.2",
+  "bun": "1.5.0",
   "node": "24.x",
   "stages": {
     "code": [
