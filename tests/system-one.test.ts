@@ -65,7 +65,7 @@ describe.each(['bun', 'node'])('System One under %s', (runtime) => {
     const local = requests.filter((r) => r.path === '/v1/chat/completions');
     const jev = requests.filter((r) => r.path === '/v1/systemone');
     expect(local.every((r) => r.auth === 'Bearer bench' && r.body.model === 'mock-local' && r.body.stream === false)).toBe(true);
-    expect(jev.every((r) => r.auth === `Bearer ${KEY}` && r.body.model === 'jev-latest')).toBe(true);
+    expect(jev.every((r) => r.auth === `Bearer ${KEY}` && r.body.model === 'jev-1.16.0')).toBe(true);
     for (let i = 0; i < local.length; i++) {
       const payload = JSON.parse(local[i]!.body.messages[1].content);
       expect(payload).toEqual({ state: jev[i]!.body.state, questions: jev[i]!.body.questions });
@@ -85,7 +85,7 @@ describe.each(['bun', 'node'])('System One under %s', (runtime) => {
     const clef = requests.filter((request) => request.path.includes('/ai/run/'));
     expect(clef).toHaveLength(12);
     expect(clef.every((request) => request.auth === `Bearer ${KEY}` && ['clef', 'clef-2', 'clef-flash'].includes(request.body.model))).toBe(true);
-    expect(r.result.summaries.map((summary: any) => summary.model)).toEqual(['jev-latest', 'clef', 'clef-2', 'clef-flash']);
+    expect(r.result.summaries.map((summary: any) => summary.model)).toEqual(['jev-1.16.0', 'clef', 'clef-2', 'clef-flash']);
     expect(r.result.summaries.every((summary: any) => summary.accuracyPct === 100 && summary.failed === 0)).toBe(true);
     expect(r.stdout + r.html + JSON.stringify(r.result)).not.toContain(KEY);
   });

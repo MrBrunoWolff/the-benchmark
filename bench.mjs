@@ -76,7 +76,7 @@ const systemOneProviders = [...new Set(String(args['system-one-providers'] ?? 'l
 const hasSystemOne = phases.includes('system-one');
 const hasTextPhases = phases.some((p) => p !== 'system-one');
 const needsLocal = hasTextPhases || systemOneProviders.includes('local');
-const jevModel = String(args['jev-model'] ?? 'jev-latest');
+const jevModel = String(args['jev-model'] ?? 'jev-1.16.0');
 let jevBase = 'https://api.typesafe.ai';
 let typesafeKey = '';
 let cloudflareKey = '';

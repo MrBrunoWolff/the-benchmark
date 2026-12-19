@@ -26,7 +26,7 @@ Jev, never to the local model or the HTML/JSON report.
 
 [TypeSafe's API](https://docs.typesafe.ai/api) uses
 `POST https://api.typesafe.ai/v1/systemone`, bearer authentication, and
-`model: "jev-latest"`. It accepts `state` plus typed `questions`, returning
+`model: "jev-1.16.0"`. It accepts `state` plus typed `questions`, returning
 `answers`. It is a hosted decision API, not an OpenAI chat endpoint:
 
 | Primitive | What it answers                                          | Benchmark measure                        |
@@ -58,7 +58,7 @@ nonzero exit status but still saves both providers' results. HTTP bodies are not
 printed. Results, usage counts, cases and expected answers are saved beside the
 HTML report as `out/run-*/system-one.json`; `--json` also prints them.
 
-Additional options: `--jev-model` (default `jev-latest`), `--system-one-tokens`
+Additional options: `--jev-model` (default `jev-1.16.0`), `--system-one-tokens`
 (local output budget, default 1024), and `--turn-timeout` (seconds per request,
 default 180). `--model` always selects the **local** model. Thinking models may need
 `--reasoning none` to finish valid JSON within that budget. `--jev-url` overrides
