@@ -77,26 +77,29 @@ For maintainer validation, see [QUALITY.md](https://github.com/MrBrunoWolff/the-
 
 ## Latest recorded results
 
-On 2026-12-07, Qwen4 35B-A3B and Inkling 2 Mini ran on LM Studio on the same
-Ryzen 7 5800X3D / Radeon RX 7900 XT host. The graded suite used the same
-fixtures and task budgets for both runs.
+Muse Glimmer 1.5 ran on December 19, 2026. The December 7 runs used the
+same Ryzen 7 5800X3D / Radeon RX 7900 XT host, LM Studio, task fixtures
+and grading budgets. Context lengths, quantization and flash attention
+settings differed.
 
-| Measurement | Qwen4 35B-A3B | Inkling 2 Mini |
-| --- | ---: | ---: |
-| Verified tasks | 2/3 passed, 37/38 checks | 2/3 passed on retry, 38/38 checks |
-| Median generation | 34.77 tok/s | 37.24 tok/s |
-| Median time to first token | 0.74 s | 11.80 s |
-| Estimated prefill, largest prompt | 277.6 tok/s | 33.8 tok/s |
-| Aggregate throughput, two requests | 42.2 tok/s | 13.7 tok/s |
+| Measurement | Muse Glimmer 1.5 | Qwen4 35B-A3B | Inkling 2 Mini |
+| --- | ---: | ---: | ---: |
+| Verified tasks | 3/3 passed, 38/38 checks | 2/3 passed, 37/38 checks | 2/3 passed on retry, 38/38 checks |
+| Median generation | 36.40 tok/s | 34.77 tok/s | 37.24 tok/s |
+| Median time to first token | 0.37 s | 0.74 s | 11.80 s |
+| Estimated prefill, largest prompt | 673.5 tok/s | 277.6 tok/s | 33.8 tok/s |
+| Aggregate throughput, two requests | 38.8 tok/s | 42.2 tok/s | 13.7 tok/s |
+| Aggregate throughput, four requests | 89.3 tok/s | 4 timed out | 4 timed out |
 
-All four requests at the next concurrency level hit the 180-second client
-deadline for both models.
+Muse completed all four concurrent requests in 8.6 seconds. The earlier
+runs reached the 180-second deadline at that level.
 
 Inkling's initial task run had three connection errors. On retry, bill
 splitting and ticket triage finished and passed. The CSV agent hit the task
 deadline, and its saved parser passed all 13 checks.
 
 [Recorded results and comparison](https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/results.md)
+· [Muse verified tasks](https://github.com/MrBrunoWolff/the-benchmark/blob/main/results/2026-12-19-lmstudio-muse-glimmer-1.5/verified-8192.json)
 · [Qwen4 verified tasks](https://github.com/MrBrunoWolff/the-benchmark/blob/main/results/2026-12-07-lmstudio-qwen4-35b/verified-8192.json)
 · [Inkling task rerun](https://github.com/MrBrunoWolff/the-benchmark/blob/main/results/2026-12-07-lmstudio-inkling-2-mini/verified-8192-retry.json).
 

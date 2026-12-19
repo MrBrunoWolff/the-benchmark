@@ -1,0 +1,311 @@
+{
+  "target": "lmstudio",
+  "base": "http://localhost:1234",
+  "model": "meta/muse-glimmer-1.5",
+  "runs": 1,
+  "depths": [
+    0
+  ],
+  "concurrency": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "concTokens": 192,
+  "scenario": "bench",
+  "latencyMode": "generation",
+  "latencyMs": 0,
+  "totalS": 55.196050012,
+  "timings": [
+    {
+      "label": "System One",
+      "seconds": 55.195599806
+    }
+  ],
+  "results": [
+    {
+      "phase": "system-one",
+      "suite": {
+        "name": "support-triage-v1",
+        "questions": {
+          "department": {
+            "type": "choice",
+            "instructions": "Which team should handle this ticket?",
+            "criteria": {
+              "billing": "Charges, invoices, refunds",
+              "technical": "Software bugs and outages",
+              "sales": "Plans and pricing",
+              "other": "None of the other teams"
+            }
+          },
+          "impact": {
+            "type": "score",
+            "instructions": "How much does the reported problem prevent work?",
+            "criteria": [
+              "No functionality is blocked",
+              "Some functionality is broken but a workaround exists",
+              "Work is blocked with no workaround"
+            ]
+          },
+          "refund": {
+            "type": "noul",
+            "instructions": "Does the customer explicitly request money back?"
+          }
+        },
+        "cases": [
+          {
+            "id": "double-charge",
+            "state": "I was billed twice. The app works fine. Please refund the extra charge.",
+            "expected": {
+              "department": "billing",
+              "impact": 0,
+              "refund": true
+            }
+          },
+          {
+            "id": "outage",
+            "state": "Nobody can sign in. All work has stopped and there is no workaround. Restore service; I do not want a refund.",
+            "expected": {
+              "department": "technical",
+              "impact": 2,
+              "refund": false
+            }
+          },
+          {
+            "id": "export",
+            "state": "PDF export is broken but CSV export works. Please fix the PDF button.",
+            "expected": {
+              "department": "technical",
+              "impact": 1,
+              "refund": false
+            }
+          },
+          {
+            "id": "upgrade",
+            "state": "Everything works. What does the team plan cost?",
+            "expected": {
+              "department": "sales",
+              "impact": 0,
+              "refund": false
+            }
+          }
+        ]
+      },
+      "summaries": [
+        {
+          "provider": "local",
+          "model": "meta/muse-glimmer-1.5",
+          "requests": 4,
+          "failed": 0,
+          "validPct": 100,
+          "accuracyPct": 100,
+          "medianMs": 13284.399077499998,
+          "p95Ms": 16394.325237,
+          "scoreMae": 0,
+          "noulBrier": 0
+        }
+      ],
+      "samples": [
+        {
+          "provider": "local",
+          "caseId": "double-charge",
+          "repeat": 1,
+          "latencyMs": 12785.204243999999,
+          "answers": {
+            "department": {
+              "type": "choice",
+              "choice": "billing"
+            },
+            "impact": {
+              "type": "score",
+              "score": 0
+            },
+            "refund": {
+              "type": "noul",
+              "noul": 1
+            }
+          },
+          "responseModel": "meta/muse-glimmer-1.5",
+          "inputTokens": 400,
+          "outputTokens": 441,
+          "grades": [
+            {
+              "id": "department",
+              "type": "choice",
+              "valid": true,
+              "correct": true,
+              "error": null,
+              "brier": null
+            },
+            {
+              "id": "impact",
+              "type": "score",
+              "valid": true,
+              "correct": true,
+              "error": 0,
+              "brier": null
+            },
+            {
+              "id": "refund",
+              "type": "noul",
+              "valid": true,
+              "correct": true,
+              "error": null,
+              "brier": 0
+            }
+          ]
+        },
+        {
+          "provider": "local",
+          "caseId": "outage",
+          "repeat": 1,
+          "latencyMs": 16394.325237,
+          "answers": {
+            "department": {
+              "type": "choice",
+              "choice": "technical"
+            },
+            "impact": {
+              "type": "score",
+              "score": 2
+            },
+            "refund": {
+              "type": "noul",
+              "noul": 0
+            }
+          },
+          "responseModel": "meta/muse-glimmer-1.5",
+          "inputTokens": 410,
+          "outputTokens": 597,
+          "grades": [
+            {
+              "id": "department",
+              "type": "choice",
+              "valid": true,
+              "correct": true,
+              "error": null,
+              "brier": null
+            },
+            {
+              "id": "impact",
+              "type": "score",
+              "valid": true,
+              "correct": true,
+              "error": 0,
+              "brier": null
+            },
+            {
+              "id": "refund",
+              "type": "noul",
+              "valid": true,
+              "correct": true,
+              "error": null,
+              "brier": 0
+            }
+          ]
+        },
+        {
+          "provider": "local",
+          "caseId": "export",
+          "repeat": 1,
+          "latencyMs": 12230.432519999998,
+          "answers": {
+            "department": {
+              "type": "choice",
+              "choice": "technical"
+            },
+            "impact": {
+              "type": "score",
+              "score": 1
+            },
+            "refund": {
+              "type": "noul",
+              "noul": 0
+            }
+          },
+          "responseModel": "meta/muse-glimmer-1.5",
+          "inputTokens": 399,
+          "outputTokens": 441,
+          "grades": [
+            {
+              "id": "department",
+              "type": "choice",
+              "valid": true,
+              "correct": true,
+              "error": null,
+              "brier": null
+            },
+            {
+              "id": "impact",
+              "type": "score",
+              "valid": true,
+              "correct": true,
+              "error": 0,
+              "brier": null
+            },
+            {
+              "id": "refund",
+              "type": "noul",
+              "valid": true,
+              "correct": true,
+              "error": null,
+              "brier": 0
+            }
+          ]
+        },
+        {
+          "provider": "local",
+          "caseId": "upgrade",
+          "repeat": 1,
+          "latencyMs": 13783.593910999996,
+          "answers": {
+            "department": {
+              "type": "choice",
+              "choice": "sales"
+            },
+            "impact": {
+              "type": "score",
+              "score": 0
+            },
+            "refund": {
+              "type": "noul",
+              "noul": 0
+            }
+          },
+          "responseModel": "meta/muse-glimmer-1.5",
+          "inputTokens": 395,
+          "outputTokens": 501,
+          "grades": [
+            {
+              "id": "department",
+              "type": "choice",
+              "valid": true,
+              "correct": true,
+              "error": null,
+              "brier": null
+            },
+            {
+              "id": "impact",
+              "type": "score",
+              "valid": true,
+              "correct": true,
+              "error": 0,
+              "brier": null
+            },
+            {
+              "id": "refund",
+              "type": "noul",
+              "valid": true,
+              "correct": true,
+              "error": null,
+              "brier": 0
+            }
+          ]
+        }
+      ],
+      "seconds": 55.195599806,
+      "notes": "Small synthetic fixture, not a general intelligence ranking. Accuracy counts invalid/missing answers as wrong; score correct within 0.5 level, Noul threshold 0.5. MAE/Brier use valid answers only. Latency percentiles use fully valid responses only; failures remain visible. Jev includes Internet latency. Local Noul values are generated estimates, not calibrated model probabilities. No token/s comparison, warmup, or retries."
+    }
+  ]
+}

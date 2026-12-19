@@ -1,0 +1,130 @@
+{
+  "target": "lmstudio",
+  "base": "http://localhost:1234",
+  "model": "meta/muse-glimmer-1.5",
+  "runs": 3,
+  "depths": [
+    0
+  ],
+  "concurrency": [
+    9
+  ],
+  "concTokens": 900,
+  "scenario": "svg",
+  "latencyMode": "generation",
+  "latencyMs": 209.58262000000002,
+  "totalS": 125.75612543799998,
+  "timings": [
+    {
+      "label": "Concurrency (svg gallery)",
+      "seconds": 124.570422067
+    }
+  ],
+  "results": [
+    {
+      "phase": "concurrent",
+      "mode": "gallery",
+      "scenario": "svg",
+      "topic": "technology and AI",
+      "slots": 9,
+      "plannedCount": 0,
+      "aggTps": 88.29925858245885,
+      "overlap": 3.151481638320192,
+      "outTotal": 8100,
+      "seconds": 91.733499579,
+      "failed": 0,
+      "tasks": [
+        {
+          "name": "SVG 1",
+          "instruction": "Draw a simple flat-colour icon representing \"technology and AI\", variation 1. Make it visually distinct from the others.",
+          "outTokens": 900,
+          "genTps": 27.34492037884633,
+          "ttftMs": 1918.3533890000035,
+          "seconds": 34.794660488999995,
+          "error": null,
+          "chars": 0
+        },
+        {
+          "name": "SVG 2",
+          "instruction": "Draw a simple flat-colour icon representing \"technology and AI\", variation 2. Make it visually distinct from the others.",
+          "outTokens": 900,
+          "genTps": 29.157340667334818,
+          "ttftMs": 1881.879965,
+          "seconds": 32.71459582400001,
+          "error": null,
+          "chars": 0
+        },
+        {
+          "name": "SVG 3",
+          "instruction": "Draw a simple flat-colour icon representing \"technology and AI\", variation 3. Make it visually distinct from the others.",
+          "outTokens": 900,
+          "genTps": 27.34455943669497,
+          "ttftMs": 1915.2810400000017,
+          "seconds": 34.792022100000004,
+          "error": null,
+          "chars": 0
+        },
+        {
+          "name": "SVG 4",
+          "instruction": "Draw a simple flat-colour icon representing \"technology and AI\", variation 4. Make it visually distinct from the others.",
+          "outTokens": 900,
+          "genTps": 27.344448110969935,
+          "ttftMs": 1918.4136940000026,
+          "seconds": 34.795288603,
+          "error": null,
+          "chars": 0
+        },
+        {
+          "name": "SVG 5",
+          "instruction": "Draw a simple flat-colour icon representing \"technology and AI\", variation 5. Make it visually distinct from the others.",
+          "outTokens": 900,
+          "genTps": 29.333576480033987,
+          "ttftMs": 36462.960866,
+          "seconds": 67.110434099,
+          "error": null,
+          "chars": 0
+        },
+        {
+          "name": "SVG 6",
+          "instruction": "Draw a simple flat-colour icon representing \"technology and AI\", variation 6. Make it visually distinct from the others.",
+          "outTokens": 900,
+          "genTps": 29.332418704361803,
+          "ttftMs": 36463.07574500001,
+          "seconds": 67.11175866,
+          "error": null,
+          "chars": 0
+        },
+        {
+          "name": "SVG 7",
+          "instruction": "Draw a simple flat-colour icon representing \"technology and AI\", variation 7. Make it visually distinct from the others.",
+          "outTokens": 900,
+          "genTps": 29.332209333251487,
+          "ttftMs": 36463.823129,
+          "seconds": 67.112724812,
+          "error": null,
+          "chars": 0
+        },
+        {
+          "name": "SVG 8",
+          "instruction": "Draw a simple flat-colour icon representing \"technology and AI\", variation 8. Make it visually distinct from the others.",
+          "outTokens": 900,
+          "genTps": 29.33210254813064,
+          "ttftMs": 36464.469554,
+          "seconds": 67.113482816,
+          "error": null,
+          "chars": 0
+        },
+        {
+          "name": "SVG 9",
+          "instruction": "Draw a simple flat-colour icon representing \"technology and AI\", variation 9. Make it visually distinct from the others.",
+          "outTokens": 900,
+          "genTps": 37.389324914145625,
+          "ttftMs": 67685.874835,
+          "seconds": 91.73017095599998,
+          "error": null,
+          "chars": 0
+        }
+      ]
+    }
+  ]
+}

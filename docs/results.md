@@ -2,6 +2,68 @@
 
 [Project overview](../README.md)
 
+## Muse Glimmer 1.5 on LM Studio · 2026-12-19
+
+Muse Glimmer 1.5 (28B, Q4_K) ran on the Ryzen 7 5800X3D / Radeon RX 7900 XT
+host with a 52,736-token context, four parallel slots and flash attention
+enabled. Both December 7 runs used Q4_K_M, shorter contexts and flash
+attention disabled. These results compare the complete serving configurations.
+
+The [serving run](../results/2026-12-19-lmstudio-muse-glimmer-1.5/cli.json) took 100.7 seconds.
+With [server-default reasoning](../results/2026-12-19-lmstudio-muse-glimmer-1.5/metadata.json)
+(`xhigh`), median generation was **36.40 tok/s** and median time to first
+token was **0.37 s**. The model spent 253 of 256 tokens on reasoning.
+The generation rate includes those tokens.
+
+| Prompt tokens | Median time to first token | Estimated prefill |
+| ---: | ---: | ---: |
+| 423 | 0.55 s | 1,243.3 tok/s |
+| 2,216 | 3.18 s | 744.5 tok/s |
+| 8,360 | 12.62 s | 673.5 tok/s |
+
+Prefill estimates subtract the 204.9 ms request baseline. Each prompt size
+and the short generation prompt had three samples.
+
+| Concurrent requests | Aggregate tok/s | Per-request tok/s | Median first token | Completed |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 33.37 | 35.57 | 0.38 s | 1/1 |
+| 2 | 38.83 | 33.20 | 4.12 s | 2/2 |
+| 4 | 89.29 | 27.76 | 1.72 s | 4/4 |
+
+Four requests delivered 2.68× the single-request throughput. Each level
+ran once with 192 tokens per request.
+
+### Independently graded tasks
+
+Muse passed **3/3 tasks and 38/38 checks** on the first attempt. All three
+agents finished naturally. The task hashes match the December 7 runs.
+Each task allowed 24 turns, 8,192 tokens per response and 900 seconds.
+The harness requested `none` for reasoning, but recorded thinking on all
+three tasks. LM Studio lists `low` through `xhigh` for this model.
+
+| Task | Checks passed | Agent time |
+| --- | ---: | ---: |
+| Exact bill splitting | 17/17 | 80.4 s |
+| CSV parser | 13/13 | 117.0 s |
+| Support ticket routing | 8/8 | 43.3 s |
+
+[Task summary](../results/2026-12-19-lmstudio-muse-glimmer-1.5/verified-8192.json)
+· [Artifacts, trajectories and verifier outputs](../results/2026-12-19-lmstudio-muse-glimmer-1.5/verified-8192/)
+
+### Additional local tests
+
+- [Tool calling](../results/2026-12-19-lmstudio-muse-glimmer-1.5/agentic.json) completed in
+  114.7 seconds. Muse wrote all three tip calculator files and called
+  `finish` in six turns with no malformed calls. This test checks tool
+  use and does not grade the calculator.
+- [System One](../results/2026-12-19-lmstudio-muse-glimmer-1.5/system-one.json) scored 12/12
+  answers across four synthetic support tickets, one request per ticket.
+  Median request time was 13.28 seconds. Only the local model ran.
+- [SVG gallery](../results/2026-12-19-lmstudio-muse-glimmer-1.5/gallery-svg.json) produced
+  **0/9 SVGs**. The planner returned no usable JSON. All nine fallback
+  requests reached the 900-token cap with zero visible characters, despite
+  aggregate throughput of 88.3 tok/s.
+
 ## Qwen4 and Inkling on LM Studio · 2026-12-07
 
 Both Q4_K_M models ran on the Ryzen 7 5800X3D / Radeon RX 7900 XT host with

@@ -1,0 +1,119 @@
+{
+  "target": "lmstudio",
+  "base": "http://localhost:1234",
+  "model": "meta/muse-glimmer-1.5",
+  "runs": 3,
+  "depths": [
+    0
+  ],
+  "concurrency": [
+    1,
+    2,
+    4,
+    8
+  ],
+  "concTokens": 192,
+  "scenario": "bench",
+  "latencyMode": "generation",
+  "latencyMs": 203.40735399999994,
+  "totalS": 115.85524372799999,
+  "timings": [
+    {
+      "label": "Agentic coding",
+      "seconds": 114.689023682
+    }
+  ],
+  "results": [
+    {
+      "phase": "agentic",
+      "wallS": 114.689023682,
+      "turns": [
+        {
+          "turn": 1,
+          "ctxTok": 1144,
+          "ttftMs": 1997.2000440000002,
+          "outTok": 288,
+          "genTps": 37.22816214087823,
+          "reasoningTok": 125,
+          "seconds": 9.706417569000001,
+          "singleChunk": false,
+          "action": "plan(5 steps)"
+        },
+        {
+          "turn": 2,
+          "ctxTok": 1330,
+          "ttftMs": 535.6208790000001,
+          "outTok": 1109,
+          "genTps": 36.51273573053882,
+          "reasoningTok": 22,
+          "seconds": 30.881196959,
+          "singleChunk": false,
+          "action": "write_file(index.html, 3.9 KB)"
+        },
+        {
+          "turn": 3,
+          "ctxTok": 2440,
+          "ttftMs": 2289.3907830000026,
+          "outTok": 1438,
+          "genTps": 36.721945822845505,
+          "reasoningTok": 0,
+          "seconds": 41.42130407900001,
+          "singleChunk": false,
+          "action": "write_file(styles.css, 4.0 KB)"
+        },
+        {
+          "turn": 4,
+          "ctxTok": 3907,
+          "ttftMs": 775.154601000002,
+          "outTok": 920,
+          "genTps": 36.90794203104809,
+          "reasoningTok": 0,
+          "seconds": 25.674944441,
+          "singleChunk": false,
+          "action": "write_file(app.js, 3.5 KB)"
+        },
+        {
+          "turn": 5,
+          "ctxTok": 4856,
+          "ttftMs": 346.9726290000108,
+          "outTok": 64,
+          "genTps": 38.04080743323824,
+          "reasoningTok": 6,
+          "seconds": 2.0030888960000013,
+          "singleChunk": false,
+          "action": "list_files(3)"
+        },
+        {
+          "turn": 6,
+          "ctxTok": 4937,
+          "ttftMs": 434.2098949999927,
+          "outTok": 169,
+          "genTps": 36.79287939205564,
+          "reasoningTok": 12,
+          "seconds": 5.0003108030000005,
+          "singleChunk": false,
+          "action": "finish"
+        }
+      ],
+      "toolCalls": 6,
+      "malformed": 0,
+      "unknown": 0,
+      "noToolTurns": 0,
+      "cappedTurns": 0,
+      "stalledTurns": 0,
+      "plan": [
+        "Plan structure: index.html with linked styles.css and app.js, semantic form inputs for bill, tip %, people, live output region",
+        "Write index.html with accessible labels, quick-tip buttons, and aria-live results",
+        "Write styles.css with responsive, high-contrast, focus-visible styling and no external assets",
+        "Write app.js with input validation, currency formatting, and live recalculation on input",
+        "Verify exactly three files exist and finish"
+      ],
+      "summary": "Built a self-contained, offline tip calculator in exactly three files: index.html (semantic form with labeled bill, tip %, and people inputs, quick-tip preset buttons, reset, and an aria-live results section), styles.css (responsive card layout, high-contrast focus-visible rings, error states, and reduced-motion support), and app.js (live recalculation on every input, preset syncing, validation with inline errors, and USD currency formatting via Intl.NumberFormat). No CDNs, frameworks, or build step — just open index.html in a browser.",
+      "files": [
+        "index.html",
+        "styles.css",
+        "app.js"
+      ]
+    }
+  ]
+}

@@ -7,6 +7,18 @@ their original raw samples are not reconstructed. The LFM2.5 row comes from the
 archived CLI samples below. Values compare complete model/backend stacks, with
 different tokenizers, quantization, reasoning settings and server versions.
 
+## Ryzen / RX 7900 XT · Muse Glimmer 1.5 on LM Studio · 2026-12-19
+
+- [Serving samples](2026-12-19-lmstudio-muse-glimmer-1.5/cli.json) and [configuration](2026-12-19-lmstudio-muse-glimmer-1.5/metadata.json)
+  cover prefill, generation and concurrency at one, two and four requests.
+- [Verified run](2026-12-19-lmstudio-muse-glimmer-1.5/verified-8192.json) and [trial files](2026-12-19-lmstudio-muse-glimmer-1.5/verified-8192/)
+  record **3/3 tasks and 38/38 checks passed**. Trial result paths use
+  `/workspace/the-benchmark` in place of the local checkout path.
+- [Tool calling](2026-12-19-lmstudio-muse-glimmer-1.5/agentic.json) finished in six turns.
+  [Local System One](2026-12-19-lmstudio-muse-glimmer-1.5/system-one.json) scored 12/12 answers.
+  [SVG gallery](2026-12-19-lmstudio-muse-glimmer-1.5/gallery-svg.json) returned no visible content
+  for any of the nine requests.
+
 ## Ryzen / RX 7900 XT · Inkling 2 Mini on LM Studio · 2026-12-07
 
 - [cli.json](2026-12-07-lmstudio-inkling-2-mini/cli.json) contains prefill,

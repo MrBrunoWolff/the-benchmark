@@ -1,0 +1,5 @@
+BENCHMARK_CHECKS {"schemaVersion":1,"complete":true,"checks":[{"id":"csv-1","label":"Empty input","status":"passed"},{"id":"csv-2","label":"Comma-separated records","status":"passed"},{"id":"csv-3","label":"CRLF records and trailing separator","status":"passed"},{"id":"csv-4","label":"Quoted comma","status":"passed"},{"id":"csv-5","label":"Escaped double quotes","status":"passed"},{"id":"csv-6","label":"Quoted LF newline","status":"passed"},{"id":"csv-7","label":"Trailing empty fields","status":"passed"},{"id":"csv-8","label":"No extra row after trailing newline","status":"passed"},{"id":"csv-9","label":"Spaces and empty quoted fields","status":"passed"},{"id":"csv-10","label":"Quoted CRLF newline","status":"passed"},{"id":"csv-11","label":"Single empty quoted field","status":"passed"},{"id":"csv-12","label":"Single empty record","status":"passed"},{"id":"unclosed-quote","label":"Reject unclosed quoted field","status":"passed"}]}
+13/13 functional checks passed
+
+
+VERIFIED PASS
