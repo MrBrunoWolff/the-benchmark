@@ -94,6 +94,10 @@ settings differed.
 Muse completed all four concurrent requests in 8.6 seconds. The earlier
 runs reached the 180-second deadline at that level.
 
+Muse produced [nine renderable SVGs](https://github.com/MrBrunoWolff/the-benchmark/blob/main/results/2026-12-19-lmstudio-muse-glimmer-1.5/gallery-svg-low-4096.png)
+with low reasoning and 4,096 tokens per icon. The original run with
+server-default reasoning and 900 tokens per icon produced none.
+
 Inkling's initial task run had three connection errors. On retry, bill
 splitting and ticket triage finished and passed. The CSV agent hit the task
 deadline, and its saved parser passed all 13 checks.

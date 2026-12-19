@@ -17,7 +17,9 @@ different tokenizers, quantization, reasoning settings and server versions.
 - [Tool calling](2026-12-19-lmstudio-muse-glimmer-1.5/agentic.json) finished in six turns.
   [Local System One](2026-12-19-lmstudio-muse-glimmer-1.5/system-one.json) scored 12/12 answers.
   [SVG gallery](2026-12-19-lmstudio-muse-glimmer-1.5/gallery-svg.json) returned no visible content
-  for any of the nine requests.
+  for any of the nine requests. The [low-reasoning rerun](results/2026-12-19-lmstudio-muse-glimmer-1.5/gallery-svg-low-4096.json)
+  with 4,096 tokens per icon produced [nine renderable SVGs](results/2026-12-19-lmstudio-muse-glimmer-1.5/gallery-svg-low-4096.png).
+  The rerun JSON includes the SVG markup from the report for each task.
 
 ## Ryzen / RX 7900 XT · Inkling 2 Mini on LM Studio · 2026-12-07
 

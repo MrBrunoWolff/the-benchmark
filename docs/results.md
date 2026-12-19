@@ -64,6 +64,35 @@ three tasks. LM Studio lists `low` through `xhigh` for this model.
   requests reached the 900-token cap with zero visible characters, despite
   aggregate throughput of 88.3 tok/s.
 
+### SVG gallery rerun with low reasoning
+
+Muse produced **9/9 renderable SVGs** with low reasoning and a 4,096-token
+limit per icon. Each response used 1,161–2,391 tokens. All nine SVGs
+parsed as XML and rendered in Chromium.
+
+| Setting or result | Original | [Rerun](../results/2026-12-19-lmstudio-muse-glimmer-1.5/gallery-svg-low-4096.json) |
+| --- | ---: | ---: |
+| Reasoning | Server default (`xhigh`) | `low` |
+| Planner token limit | 1,200 | 4,096 |
+| Tokens allowed per icon | 900 | 4,096 |
+| Request deadline | 180 s | 600 s |
+| Model-planned prompts | 0/9 | 9/9 |
+| Renderable SVGs | 0/9 | 9/9 |
+| Aggregate throughput during drawing | 88.3 tok/s | 94.3 tok/s |
+| Drawing time | 91.7 s | 189.1 s |
+| Total time | 125.8 s | 203.7 s |
+
+Both runs used the same model configuration, topic and nine client slots.
+The rerun used model-planned prompts in place of the original fallback
+prompts, so the comparison cannot isolate the effect of reasoning alone.
+
+To reproduce the rerun, use a temporary copy of `bench.mjs` at `0575425`.
+Set `maxTokens` to 4096 in both `SCENARIO_DEFS.svg` and `planTasks`, then
+run that copy with `--target lmstudio --model meta/muse-glimmer-1.5 --phases concurrent --scenario svg --tasks 9 --concurrency 9 --reasoning low --turn-timeout 600`.
+The gallery uses its own token limits and ignores `--conc-tokens`.
+
+![Nine Muse Glimmer SVGs rendered in Chromium](../results/2026-12-19-lmstudio-muse-glimmer-1.5/gallery-svg-low-4096.png)
+
 ## Qwen4 and Inkling on LM Studio · 2026-12-07
 
 Both Q4_K_M models ran on the Ryzen 7 5800X3D / Radeon RX 7900 XT host with
