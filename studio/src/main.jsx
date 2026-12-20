@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
+import { Hardware, Optimize, MachineComparison } from './optimize.jsx';
 import { Comparison } from './comparison.jsx';
 import { toggleComparison } from '../lib/comparison.mjs';
 import { FunctionalChecks } from './checks.jsx';
@@ -36,15 +37,35 @@ function Field({ label, children, note }) { return <label className="field"><spa
 
 function App() {
   const [page, setPage] = useState('new');
+  const [host,setHost]=useState(null), [job,setJob]=useState({saved:[]});
+  const [imported,setImported]=useState([]);
+  async function updateJob(){
+    const next=await action('calibration');
+    setJob(prev=>next.busy ? {...next,saved:prev.saved} : next);
+  }
+  async function detect(){
+    try {
+      const info=await action('machine'); setHost(info);
+      const url=info.port ? 'http://localhost:'+info.port : endpoint;
+      setEndpoint(url);
+      await connect(url,true);
+    } catch(e){setError(e.message)}
+  }
+  useEffect(()=>{
+    if (!job.busy) return;
+    const timer=setInterval(()=>updateJob().catch(e=>setError(e.message)),2000);
+    return ()=>clearInterval(timer);
+  },[job.busy]);
   const [kind, setKind] = useState('tasks');
   const [endpoint, setEndpoint] = useState('http://localhost:11434');
+  const lmEndpoint='http://localhost:'+(host?.port || 1234);
   const [models, setModels] = useState([]), [model, setModel] = useState('');
   const [suite, setSuite] = useState(null), [tasks, setTasks] = useState(['money-split', 'csv-parser', 'ticket-triage']);
   const [health, setHealth] = useState(null), [runs, setRuns] = useState([]);
   const [selected, setSelected] = useState(null), [detail, setDetail] = useState(null);
   const [error, setError] = useState(''), [pending, setPending] = useState(false), [connecting, setConnecting] = useState(false);
   const [advanced, setAdvanced] = useState(false);
-  const [options, setOptions] = useState({ repeats: 1, maxTurns: 24, maxTokens: 4096, contextWindow: 131072, timeout: 600, reasoning: 'none', temperature: 0, genTokens: 256 });
+  const [options, setOptions] = useState({ repeats: 1, maxTurns: 24, maxTokens: 4096, contextWindow: 16384, timeout: 600, reasoning: 'default', temperature: 0, genTokens: 256 });
   const [phases, setPhases] = useState(['prefill', 'generation']);
   const [sizes, setSizes] = useState('256,2048,8192'), [depths, setDepths] = useState('0'), [concurrency, setConcurrency] = useState('1,2,4');
   const [file, setFile] = useState(null), [tab, setTab] = useState('activity');
@@ -54,20 +75,31 @@ function App() {
   const opt = (key, value) => setOptions(prev => ({ ...prev, [key]: value }));
   const toggle = (list, item) => list.includes(item) ? list.filter(x => x !== item) : [...list, item];
 
-  async function connect(value = endpoint) {
+  async function connect(value = endpoint, automatic = false) {
     setConnecting(true); setError('');
     try {
       const found = await action('discoverModels', { endpoint: value }); setModels(found.models);
       setModel(previous => found.models.some(m => m.id === previous) ? previous : found.models[0]?.id || '');
-      if (!found.models.length) setError('No models available. Load a model in your local server, then refresh.');
-    } catch (e) { setModels([]); setModel(''); setError(e.message); }
+      if (!found.models.length && !automatic) setError('No models loaded. Start your local server or open Optimize.');
+    } catch (e) { setModels([]); setModel(''); if(!automatic) setError(e.message); }
     finally { setConnecting(false); }
   }
+  const selectedModel=models.find(m=>m.id===model);
+  const loaded=selectedModel?.context ? selectedModel : host?.loaded.find(m=>m.id===model && endpoint==='http://localhost:'+host.port);
+  const calibrated=job.saved.filter(r=>r.live && r.hardware.gpu===host?.hardware.gpu && r.hardware.cpu===host?.hardware.cpu)
+    .flatMap(r=>r.results).find(r=>r.model.key===loaded?.key && r.best?.context===loaded?.context);
+  useEffect(()=>{
+    opt('contextWindow',Math.min(loaded?.context || 16384,262144));
+  },[loaded?.context,model]);
+  useEffect(()=>{
+    if (selectedModel?.reasoning?.includes('low')) opt('reasoning','low');
+    else opt('reasoning','default');
+  },[model]);
   async function refresh() { setRuns(await action('listRuns')); }
   useEffect(() => {
     action('suite').then(setSuite).catch(e => setError(e.message));
     action('health').then(setHealth).catch(e => setError(e.message));
-    connect(); refresh().catch(e => setError(e.message));
+    detect(); updateJob().catch(e=>setError(e.message)); refresh().catch(e => setError(e.message));
   }, []);
   useEffect(() => {
     let alive = true, working = false;
@@ -113,26 +145,35 @@ function App() {
       <button className="brand" onClick={goNew}><span className="brand-mark">b<span>.</span></span><span>the-benchmark<small>LOCAL EVALUATION LAB</small></span></button>
       <div className="workspace-tag"><span className="dot"/>Personal workspace<span className="mono">LOCAL</span></div>
       <nav aria-label="Main navigation">
-        <button className={page === 'new' ? 'nav active' : 'nav'} onClick={goNew}><Icon name="grid"/>New benchmark<span>↗</span></button>
+        <button className={page === 'new' ? 'nav active' : 'nav'} onClick={goNew}><Icon name="grid"/>Benchmark<span>01</span></button>
+        <button className={page === 'optimize' ? 'nav active' : 'nav'} onClick={() => { setPage('optimize'); setSelected(null); setError(''); }}><Icon name="terminal"/>Optimize<span>02</span></button>
+        <button className={page === 'compare' ? 'nav active' : 'nav'} onClick={() => { setPage('compare'); setSelected(null); }}><Icon name="grid"/>Compare<span>03</span></button>
         <button className={page === 'history' ? 'nav active' : 'nav'} onClick={() => { setPage('history'); setSelected(null); }}><Icon name="clock"/>Run history<span>{runs.length}</span></button>
-        <button className={page === 'compare' ? 'nav active' : 'nav'} onClick={() => { setPage('compare'); setSelected(null); }}><Icon name="grid"/>Compare models<span>{compare.length}</span></button>
       </nav>
       <div className="sidebar-label">RECENT RUNS</div>
       <div className="recent-runs">{runs.slice(0, 7).map(run => <button className={`recent ${selected === run.id ? 'selected' : ''}`} key={run.id} onClick={() => openRun(run.id)}><span className={`run-dot ${run.status}`}/><span>{run.config.model}<small>{run.config.kind === 'tasks' ? 'Verified tasks' : 'Serving performance'} · {date(run.createdAt)}</small></span></button>)}{!runs.length && <p className="sidebar-empty">Your experiments will appear here.</p>}</div>
-      <div className="sidebar-bottom"><span className="dot"/>Runs stay on this machine<small>Studio 0.6 · Local benchmarks</small></div>
+      <div className="sidebar-bottom"><span className="dot"/>Runs stay on this machine<small>Benchmark · Optimize · Compare</small></div>
     </aside>
     <main>
-      <header className="topbar"><span>Workspace <span className="slash">/</span> {page === 'new' ? 'New benchmark' : page === 'history' ? 'Run history' : page === 'compare' ? 'Compare models' : 'Run inspector'}</span><span className="top-local"><span className="dot"/>LOCAL INFERENCE</span></header>
+      <header className="topbar"><span>Workspace <span className="slash">/</span> {page === 'optimize' ? 'Optimize' : page === 'new' ? 'Benchmark' : page === 'history' ? 'Run history' : page === 'compare' ? 'Compare models' : 'Run inspector'}</span><span className="top-local"><span className="dot"/>LOCAL INFERENCE</span></header>
       <div className="content">
         {error && <div className="error-banner" role="alert"><span>{error}</span><button aria-label="Dismiss error" onClick={() => setError('')}><Icon name="close"/></button></div>}
+        {['new','optimize'].includes(page) && <>
+          <div className="hero"><div className="eyebrow"><span/>LOCAL MODEL LAB</div><h1>{page==='new'?'Benchmark':'Optimize'}<span>.</span></h1>
+          <p>{page==='new'?'Measure response speed or verify work against independent checks.':'Test context length and GPU placement on this machine.'}</p></div>
+          <Hardware host={host} refresh={detect}/>
+        </>}
+        {page==='optimize' && <Optimize action={action} host={host} job={job} update={updateJob} active={activeRuns.length>0} setError={setError}/>}
         {page === 'new' && <>
-          <div className="hero"><div className="eyebrow"><span/>FROM TOKENS TO TASKS</div><h1>Small models.<br/><span>Real work.</span></h1><p>Find out what your local models can actually do.<br/>Measure serving speed. Verify completed work.</p><div className="hero-index">01 <span>/ EVALUATE</span></div></div>
           <details className="launch-help"><summary>Run from any terminal</summary><p>CLI only</p><code>npx -y the-benchmark</code><code>bunx the-benchmark</code><p>Open this UI</p><code>npx -y the-benchmark studio</code><code>bunx the-benchmark studio</code><small>Optional UI dependencies install automatically on first launch. Docker is needed only for verified tasks.</small></details>
           <div className="mode-tabs" role="tablist" aria-label="Benchmark type"><button role="tab" aria-selected={kind === 'tasks'} className={kind === 'tasks' ? 'active' : ''} onClick={() => setKind('tasks')}><Icon name="terminal"/>Verified agent tasks<span>NEW</span></button><button role="tab" aria-selected={kind === 'speed'} className={kind === 'speed' ? 'active' : ''} onClick={() => setKind('speed')}><Icon name="clock"/>Serving performance</button></div>
           <form onSubmit={start}>
+            {loaded && <p className="setup-note">Loaded context · {number(loaded.context)} tokens · {loaded.parallel} parallel</p>}
+            {calibrated && <p className="setup-note">Passing calibration for this context · {calibrated.best.reasoning} reasoning · {(calibrated.best.elapsedMs/1000).toFixed(2)} s
+              <button className="text-button" type="button" onClick={()=>opt('reasoning',calibrated.best.reasoning)}>Use reasoning setting</button></p>}
             <div className="setup-grid">
               <section className="panel connection-panel"><div className="panel-heading"><span className="step">01</span><h2>Choose your model</h2><span className="small-label">LOCAL SERVER</span></div>
-                <div className="provider-buttons"><button type="button" className={endpoint === 'http://localhost:11434' ? 'chosen' : ''} onClick={() => { setEndpoint('http://localhost:11434'); connect('http://localhost:11434'); }}>Ollama</button><button type="button" className={endpoint === 'http://localhost:1234' ? 'chosen' : ''} onClick={() => { setEndpoint('http://localhost:1234'); connect('http://localhost:1234'); }}>LM Studio</button></div>
+                <div className="provider-buttons"><button type="button" className={endpoint === 'http://localhost:11434' ? 'chosen' : ''} onClick={() => { setEndpoint('http://localhost:11434'); connect('http://localhost:11434'); }}>Ollama</button><button type="button" className={endpoint === lmEndpoint ? 'chosen' : ''} onClick={() => { setEndpoint(lmEndpoint); connect(lmEndpoint); }}>LM Studio</button></div>
                 <Field label="Endpoint"><div className="input-action"><input value={endpoint} onChange={e => { setEndpoint(e.target.value); setModels([]); setModel(''); }} placeholder="http://localhost:11434" required/><button type="button" onClick={() => connect()} disabled={connecting} aria-label="Refresh models"><Icon name="refresh"/></button></div></Field>
                 <Field label="Model"><select value={model} onChange={e => setModel(e.target.value)} required><option value="">{connecting ? 'Connecting…' : 'Select a local model'}</option>{models.map(m => <option value={m.id} key={m.id}>{m.id}</option>)}</select></Field>
                 <div className={`connection-status ${models.length ? 'ready' : ''}`}><span className="dot"/>{connecting ? 'Checking local endpoint…' : models.length ? `${models.length} model${models.length > 1 ? 's' : ''} available` : 'Waiting for a local model'}</div>
@@ -154,7 +195,7 @@ function App() {
               <div className="field-grid"><Field label={kind === 'tasks' ? 'Attempts per task' : 'Repeats'}><input type="number" min="1" max="10" value={options.repeats} onChange={e => opt('repeats', +e.target.value)}/></Field><Field label="Reasoning"><select value={options.reasoning} onChange={e => opt('reasoning', e.target.value)}>{['none', 'default', 'low', 'medium', 'high'].map(v => <option key={v} value={v}>{v === 'default' ? 'Server default' : v === 'none' ? 'Off (requested)' : v[0].toUpperCase() + v.slice(1)}</option>)}</select></Field><Field label={kind === 'tasks' ? 'Time limit / task' : 'Tool/decision request limit'}><div className="unit-input"><input type="number" min="30" max="3600" value={options.timeout} onChange={e => opt('timeout', +e.target.value)}/><span>seconds</span></div></Field>{(kind === 'tasks' || phases.includes('agentic')) && <Field label="Maximum turns"><input type="number" min="1" max="100" value={options.maxTurns} onChange={e => opt('maxTurns', +e.target.value)}/></Field>}</div>
               {advanced && <div className="field-grid advanced">{(kind === 'tasks' || phases.includes('agentic')) && <Field label="Output tokens / turn"><input type="number" min="256" max="32768" value={options.maxTokens} onChange={e => opt('maxTokens', +e.target.value)}/></Field>}{kind === 'tasks' && <><Field label="Context window" note="Match the context configured in your server."><input type="number" min="4096" max="262144" value={options.contextWindow} onChange={e => opt('contextWindow', +e.target.value)}/></Field><Field label="Temperature"><input type="number" min="0" max="2" step="0.1" value={options.temperature} onChange={e => opt('temperature', +e.target.value)}/></Field></>}{kind === 'speed' && <><Field label="Prompt sizes"><input value={sizes} onChange={e => setSizes(e.target.value)}/></Field><Field label="Context depths"><input value={depths} onChange={e => setDepths(e.target.value)}/></Field><Field label="Concurrency levels"><input value={concurrency} onChange={e => setConcurrency(e.target.value)}/></Field><Field label="Generation tokens"><input type="number" min="32" max="4096" value={options.genTokens} onChange={e => opt('genTokens', +e.target.value)}/></Field></>}</div>}
             </section>
-            <div className="launch-row"><div><strong>{kind === 'tasks' ? `${tasks.length} tasks × ${options.repeats} attempt${options.repeats === 1 ? '' : 's'}` : `${phases.length} phases · ${options.repeats} repeats`}</strong><small>{activeRuns.length ? 'Queued after the current run. One local model at a time.' : 'Results and transcripts are saved locally.'}</small></div><button className="primary" disabled={pending || !model || connecting || (kind === 'tasks' ? !tasks.length || !health?.docker?.ready : !phases.length)}><Icon name="play" size={16}/>{pending ? (health?.setup?.status === 'running' ? 'Preparing task runner…' : 'Starting…') : activeRuns.length ? 'Queue benchmark' : 'Run benchmark'}<Icon name="arrow"/></button></div>
+            <div className="launch-row"><div><strong>{kind === 'tasks' ? `${tasks.length} tasks × ${options.repeats} attempt${options.repeats === 1 ? '' : 's'}` : `${phases.length} phases · ${options.repeats} repeats`}</strong><small>{activeRuns.length ? 'Queued after the current run. One local model at a time.' : 'Results and transcripts are saved locally.'}</small></div><button className="primary" disabled={job.busy || pending || !model || connecting || (kind === 'tasks' ? !tasks.length || !health?.docker?.ready : !phases.length)}><Icon name="play" size={16}/>{pending ? (health?.setup?.status === 'running' ? 'Preparing task runner…' : 'Starting…') : activeRuns.length ? 'Queue benchmark' : 'Run benchmark'}<Icon name="arrow"/></button></div>
           </form>
           <div className="environment-strip"><span className="small-label">YOUR ENVIRONMENT</span>{kind === 'tasks' && ['docker', 'harbor', 'image'].map(key => <span className="env-check" key={key}><span className={`dot ${health?.[key]?.ready ? '' : 'muted'}`}/>{key === 'image' ? 'Pi image' : key === 'harbor' ? 'Harbor' : 'Docker'} {!health ? 'checking…' : health[key]?.ready ? 'ready' : 'unavailable'}</span>)}<button className="text-button" onClick={() => action('health').then(setHealth).catch(e => setError(e.message))}>Refresh</button></div>
           {kind === 'tasks' && health && !health.taskReady && <p className="setup-note">{health.docker.ready ? 'The task runner will be downloaded and prepared when you run your first benchmark. Initial setup requires internet access and may take several minutes.' : 'Start Docker Desktop (or the Docker daemon), then refresh.'}</p>}
@@ -163,7 +204,7 @@ function App() {
 
         {page === 'run' && detail && <>
           <div className="page-heading"><div><div className="eyebrow">{detail.config.kind === 'tasks' ? 'VERIFIED AGENT TASKS' : 'SERVING PERFORMANCE'}</div><h1 className="run-title">{detail.config.model}</h1><p>{date(detail.createdAt)} <span className="slash">/</span> {detail.config.kind === 'tasks' ? `Pi ${detail.versions.pi} · Local foundations` : detail.config.phases.join(' + ')}</p></div><Badge status={detail.status}/></div>
-          <div className="metrics">{detail.config.kind === 'tasks' ? <><Metric label="Verified success" value={percent(detail.summary?.successRate)} note={`${detail.summary?.passed || 0} passed · ${(detail.summary?.passed || 0) + (detail.summary?.failed || 0)}/${detail.summary?.expected || 0} graded`}/><Metric label="Median task time" value={duration(detail.summary?.medianSeconds)} note="Agent execution, excluding setup"/><Metric label="Tokens used" value={number(detail.summary?.inputTokens == null && detail.summary?.outputTokens == null ? null : (detail.summary?.inputTokens || 0) + (detail.summary?.outputTokens || 0))} note={`${number(detail.summary?.outputTokens)} output tokens`}/><Metric label="Elapsed" value={duration(busy(detail.status) ? elapsed : detail.seconds)} note={`${detail.summary?.setupErrors || 0} setup errors · ${detail.summary?.errors || 0} execution errors`}/></> : <><Metric label="Run time" value={duration(busy(detail.status) ? elapsed : detail.seconds)}/><Metric label="Phases" value={detail.config.phases.length}/><Metric label="Repeats" value={detail.config.repeats}/><Metric label="Backend" value={new URL(detail.config.endpoint).port}/></>}</div>
+          <div className="metrics">{detail.config.kind === 'tasks' ? <><Metric label="Passed / planned" value={percent(detail.summary?.successRate)} note={`${detail.summary?.passed || 0} passed · ${(detail.summary?.passed || 0) + (detail.summary?.failed || 0)}/${detail.summary?.expected || 0} graded`}/><Metric label="Median task time" value={duration(detail.summary?.medianSeconds)} note="Agent execution, excluding setup"/><Metric label="Tokens used" value={number(detail.summary?.inputTokens == null && detail.summary?.outputTokens == null ? null : (detail.summary?.inputTokens || 0) + (detail.summary?.outputTokens || 0))} note={`${number(detail.summary?.outputTokens)} output tokens`}/><Metric label="Elapsed" value={duration(busy(detail.status) ? elapsed : detail.seconds)} note={`${detail.summary?.setupErrors || 0} setup errors · ${detail.summary?.errors || 0} execution errors`}/></> : <><Metric label="Run time" value={duration(busy(detail.status) ? elapsed : detail.seconds)}/><Metric label="Phases" value={detail.config.phases.length}/><Metric label="Repeats" value={detail.config.repeats}/><Metric label="Backend" value={new URL(detail.config.endpoint).port}/></>}</div>
           <div className="run-actions">{busy(detail.status) ? <button className="secondary" onClick={cancel} disabled={detail.status === 'cancelling'}>{detail.status === 'cancelling' ? 'Cleaning up…' : 'Cancel run'}</button> : <button className="primary compact" onClick={() => launch(detail.config)} disabled={pending}><Icon name="refresh"/>Run again</button>}<button className="secondary" onClick={download}>Export JSON</button><span className="mono run-id">{detail.id.slice(0, 8)}</span></div>
           {detail.error && <div className="error-banner" role="alert">{detail.error}</div>}
           {detail.config.kind === 'tasks' && <FunctionalChecks run={detail} suite={suite}/>}
@@ -179,13 +220,13 @@ function App() {
         {page === 'run' && !detail && <p className="loading">Loading run…</p>}
 
         {['history', 'compare'].includes(page) && <>
-          <div className="page-heading"><div><div className="eyebrow">YOUR EXPERIMENTS</div><h1>{page === 'compare' ? 'Compare models' : 'Run history'}</h1><p>{page === 'compare' ? 'Same work. Different models. See where each succeeds.' : 'Saved locally. Select verified-task runs to compare different models.'}</p></div><button className="primary compact" onClick={goNew}>New benchmark<Icon name="arrow"/></button></div>
+          <div className="page-heading"><div><div className="eyebrow">YOUR EXPERIMENTS</div><h1>{page === 'compare' ? 'Compare' : 'Run history'}</h1><p>{page === 'compare' ? 'Compare hardware calibrations and verified task outcomes.' : 'Saved locally. Select verified-task runs to compare different models.'}</p></div><button className="primary compact" onClick={goNew}>New benchmark<Icon name="arrow"/></button></div>
           {page === 'history' && compare.length > 0 && <div className="compare-toolbar"><span>{compare.length} model{compare.length === 1 ? '' : 's'} selected · one run per model</span><button className="primary compact" onClick={() => setPage('compare')}>Compare models<Icon name="arrow"/></button></div>}
-          {page === 'compare' && <><Comparison runs={compared} suite={suite} inspect={openRun}/><div className="compare-toolbar"><h2>Choose saved runs</h2><button className="text-button" onClick={() => setCompare([])}>Clear selection</button></div></>}
+          {page === 'compare' && <><MachineComparison reports={job.saved} imported={imported} setImported={setImported} setError={setError}/><Comparison runs={compared} suite={suite} inspect={openRun}/><div className="compare-toolbar"><h2>Choose saved runs</h2><button className="text-button" onClick={() => setCompare([])}>Clear selection</button></div></>}
 
           <section className="panel result-panel"><div className="table-scroll"><table><thead><tr><th><span className="sr-only">Compare</span></th><th>Model</th><th>Benchmark</th><th>Status</th><th>Success</th><th>Started</th><th/></tr></thead><tbody>{runs.filter(run => page !== 'compare' || run.config.kind === 'tasks').map(run => <tr key={run.id}><td><input type="checkbox" aria-label={`Compare ${run.config.model}, run ${run.id}`} disabled={run.config.kind !== 'tasks' || busy(run.status)} checked={compare.includes(run.id)} onChange={() => setCompare(previous => toggleComparison(previous, run, runs))}/></td><td><strong>{run.config.model}</strong><small>{run.id.slice(0, 8)}</small></td><td>{run.config.kind === 'tasks' ? 'Verified tasks' : 'Serving performance'}</td><td><Badge status={run.status}/></td><td>{percent(run.summary?.successRate)}{run.summary && <small>{run.summary.passed + run.summary.failed}/{run.summary.expected} graded</small>}</td><td>{date(run.createdAt)}</td><td><button className="text-button" onClick={() => openRun(run.id)} aria-label={`Inspect run ${run.id}`}><Icon name="arrow"/></button></td></tr>)}{!runs.length && <tr><td colSpan="7" className="empty-cell">Your first benchmark starts here.<button className="text-button" onClick={goNew}>Create a run →</button></td></tr>}</tbody></table></div></section>
         </>}
-        <footer><span>the-benchmark</span><a href="/privacy/">Privacy</a><span>Local models. Observable work.</span><span className="mono">v0.6.0</span></footer>
+        <footer><span>the-benchmark</span><a href="/privacy/">Privacy</a><span>Local models. Observable work.</span><span className="mono">Local Studio</span></footer>
       </div>
     </main>
     {file && <div className="modal-backdrop" onClick={() => setFile(null)}><section className="file-modal" role="dialog" aria-modal="true" aria-label="File inspector" onClick={e => e.stopPropagation()}><div className="panel-heading"><h2>{file.path}</h2><button className="text-button" onClick={() => setFile(null)} aria-label="Close file inspector"><Icon name="close"/></button></div><pre>{file.text}</pre></section></div>}

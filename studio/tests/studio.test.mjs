@@ -54,7 +54,7 @@ test('grading distinguishes self-reported completion, failures, missing grades a
     writeFileSync(join(root, 'job', 'request-error', 'agent', 'pi.txt'), JSON.stringify({ type: 'message_end', message: { stopReason: 'error', errorMessage: 'Connection error.' } }));
     const trials = taskResults(root), stats = summarize(trials, 6);
     assert.equal(trials.find(t => t.id === 'self-reported').status, 'ungraded');
-    assert.equal(stats.successRate, 1 / 2); assert.equal(stats.setupErrors, 1); assert.equal(stats.errors, 2);
+    assert.equal(stats.successRate, 1 / 6); assert.equal(stats.gradedRate, 1 / 2); assert.equal(stats.setupErrors, 1); assert.equal(stats.errors, 2);
     assert.equal(trials.find(t => t.id === 'request-error').status, 'error');
     assert.equal(stats.inputTokens, 300); assert.equal(stats.outputTokens, 50);
     assert.equal(summarize([], 3).successRate, null);
@@ -212,4 +212,17 @@ test('localhost API rejects cross-origin requests, unknown actions and missing h
     const response = await fetch(endpoint + '/api/listRuns', { method: 'POST', headers: { 'X-Benchmark-Studio': '1' }, body: '{}' });
     assert.equal(response.status, 200); assert.deepEqual(await response.json(), []);
   } finally { await app.stop(); }
+});
+
+test('LM Studio v1 detection preserves the instance ID, loaded context and reasoning capabilities',async()=>{
+  const server = createServer((req,res)=>res.end(JSON.stringify({models:[
+    {key:'future/model',type:'llm',capabilities:{reasoning:{allowed_options:['low','high']}},
+      loaded_instances:[{id:'custom-id',config:{context_length:24576,parallel:2}}]},
+    {key:'cold',type:'llm',loaded_instances:[]}
+  ]})));
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try{
+    const {models}=await discoverModels('http://127.0.0.1:'+server.address().port);
+    assert.deepEqual(models,[{id:'custom-id',loaded:true,key:'future/model',context:24576,parallel:2,reasoning:['low','high']}]);
+  }finally{await new Promise(resolve=>server.close(resolve))}
 });

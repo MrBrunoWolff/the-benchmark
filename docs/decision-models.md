@@ -4,7 +4,7 @@
 
 ## System One: local models vs Jev
 
-Run from this checkout (this addition has not been published):
+Run from this checkout:
 
 ```bash
 # Edit .env.local and set TYPESAFE_API_KEY=your-key-here

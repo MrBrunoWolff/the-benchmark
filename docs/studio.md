@@ -62,7 +62,7 @@ context window to match the server, and keep output tokens below that window.
 Reasoning settings are requests to the server; support depends on the model/backend.
 Studio labels off as a request and reports thinking in saved transcripts. Output
 budgets up to 32,768 tokens per turn are available; the default remains 4,096.
-A 131,072-token context includes both prompts and generated output.
+The context includes prompts, tool results, conversation history and generated output.
 
 The layers have separate jobs:
 
@@ -71,7 +71,7 @@ The layers have separate jobs:
 | Agent-Native actions + React | Local setup, progress, histories, comparisons, file inspection and JSON exports        |
 | Harbor 0.24.0                | Fresh task environments, attempts, deadlines, artifact collection and separate grading |
 | Pi 1.0.4                     | Agent loop with real read, write, edit and bash tools                                  |
-| Ollama / LM Studio           | Inference on your Mac using the selected local model                                   |
+| Ollama / LM Studio           | Inference on your machine using the selected local model                                   |
 
 Docker is needed for **verified tasks**, because an agent executes commands and
 edits files in a disposable workspace. Agent containers can contact the local
@@ -84,7 +84,7 @@ and one operations task (support ticket routing). These three fixtures are an
 integration/smoke suite, **not a broad coding leaderboard**. A pass means the saved
 artifact passed independent functional checks; an agent's completion message does
 not determine its score. Setup errors, execution errors, and missing grades appear
-separately; success is passes divided by independently graded attempts. Always
+separately; success is passes divided by all planned attempts. The exported gradedRate counts only independently graded passes and failures. Always
 review errors and completion counts alongside the percentage. Turn and time budgets
 are recorded, and automatic trial retries are disabled.
 
@@ -137,7 +137,7 @@ npm test                # existing CLI regression suite
 ```
 
 New Studio benchmarks default to 4,096 output tokens per turn, a 600-second task
-time limit and a 131,072-token context window. Match the context window to your
+time limit and a 16,384-token fallback context window. Match the context window to your
 local server's capacity in **Advanced**; this setting does not resize the server's
 context or guarantee that a model completes a task correctly.
 
@@ -161,3 +161,29 @@ with a local mock provider and no external network.
 The npm package ships the Studio sources and pinned dependency lockfile alongside
 the dependency-free CLI. UI dependencies are installed only when Studio is launched.
 Compiled binaries continue to ship only the lightweight CLI.
+
+## Calibration and hardware comparison
+
+Start with `node cli.mjs optimize --detect`. Use the native LM Studio CLI on the host that runs inference. Studio searches the user's LM Studio bin directory and PATH. On WSL it calls Windows `lms.exe` and PowerShell through interop. Set `LMS_BIN` to the executable path when needed. Discovery may start LM Studio's background service. It does not start the HTTP server or download weights.
+
+The Windows probe reads the display adapter with the largest reported dedicated memory and host physical memory. WSL memory is displayed separately. Native Apple silicon uses the chip name and shared physical memory, including MacBook Pro models. Native Linux probes NVIDIA or DRM VRAM. For multiple GPUs, integrated graphics, virtualization and shared-memory PCs, verify the reported device and capacity before relying on the estimate. Unknown capacity prevents automatic placement. On Apple silicon, use a native arm64 Node installation.
+
+### From the checkout
+
+```sh
+# Plan only, without inference
+node cli.mjs optimize --contexts 8192,16384,32768
+
+# Use the same command on each machine, changing the output filename
+node cli.mjs optimize --measure --contexts 16384,32768 --reasoning low > mac.json
+```
+
+Alternatively, open **Optimize** in Studio. Pick one installed model or all chat models. Choose the context lengths that can hold your largest prompt plus the reply budget. Supported lengths are 8192, 16384, 24576, 32768 and 65536. Estimate memory first. For live measurements start the LM Studio server on loopback with an empty model list. The CLI checks the local inventory and port, loads one temporary instance, confirms its identifier, context and parallelism through the local v1 API, and unloads only its own identifier. A five-minute idle TTL backs up the unload. Stop takes effect between trials. Existing model sessions are never deliberately unloaded. A server requiring authentication cannot be measured by this local-only adapter.
+
+The planner tries full GPU offload first and progressively reduces it until the estimate leaves 1.5 GiB for desktop use. It reserves the greater of 6 GiB or 20% of system RAM, counting shared memory once. Apple silicon uses automatic placement. The estimator does not measure live GPU consumption. Verify actual memory pressure separately. Unsupported estimates, unavailable tools or insufficient memory can leave a model without a candidate.
+
+Each trial runs one request at a time with a 512-token cap and a 60-second deadline per request. Auto requests low reasoning when advertised, then off if supported, otherwise the server default. Servers may ignore this request. Inspect thinking counts where available. Reported work time includes the first request after load. The three strict JSON checks cover cent allocation, JavaScript evaluation and retrieving one entry from a synthetic route table. Only a complete, correct set with normal stop reasons qualifies. The fastest passing set in a sweep is a starting point. Each context gets one placement and one trial. Repeat before deciding. Full-context recall, sustained load, agent reliability and the effects of individual settings need separate tests.
+
+**Compare** reads local Studio reports and imports measured JSON from other machines in memory. Report exports include hardware and model metadata, estimates, timings and outcomes. Review these before sharing. Grouped medians keep failed attempts visible. Use the same model variant, quantization, context, reasoning, backend and workloads for hardware comparisons. The reports do not prove identical model weights. Compare native best settings separately when optimizing each platform. No results are sent to a central service.
+
+To reproduce a chosen setting, unload existing models and run the displayed load command. Select the corresponding reasoning request in Benchmark. Refresh hardware after loading. Studio uses the detected context for LM Studio task runs when available and rejects oversized task windows when the server provides a smaller limit.

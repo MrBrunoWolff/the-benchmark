@@ -3,7 +3,7 @@ import { promisify } from 'node:util';
 import { mkdirSync, writeFileSync, renameSync, readFileSync, readdirSync, existsSync, realpathSync, statSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { arch, platform, cpus, totalmem } from 'node:os';
+import { machine } from './machine.mjs';
 import { ROOT, RUNS, VERSIONS, parseConfig, localEndpoint, harborConfig, safeRelative } from './config.mjs';
 import { walkFiles, readJson, taskResults, summarize, parseSpeedOutput } from './results.mjs';
 import { setupTaskRuntime } from '../../scripts/setup-runtime.mjs';
@@ -17,8 +17,9 @@ async function backendSnapshot(endpoint, model) {
       return response.ok ? await response.json() : null;
     } catch { return null; }
   };
-  const [version, loaded, studio] = await Promise.all([read('/api/version'), read('/api/ps'), read('/api/v0/models')]);
-  return { serverVersion: version?.version || null,
+  const [version, loaded, studio, native] = await Promise.all([read('/api/version'), read('/api/ps'), read('/api/v0/models'), read('/api/v1/models')]);
+  const instance = native?.models?.flatMap(m => m.loaded_instances || []).find(m => m.id === model);
+  return { instance, serverVersion: version?.version || null,
     model: loaded?.models?.find(m => m.name === model || m.model === model) || studio?.data?.find(m => m.id === model) || null,
     capturedAt: new Date().toISOString() };
 }
@@ -31,6 +32,15 @@ export async function discoverModels(endpoint) {
   };
   let models;
   try {
+    const v1 = await request('/api/v1/models').catch(() => null);
+    if (Array.isArray(v1?.models)) {
+      const loaded = v1.models.filter(m=>['llm','vlm'].includes(m.type)).flatMap(m=>
+        (m.loaded_instances || []).filter(i=>typeof i.id==='string').map(i=>({
+          id:i.id, loaded:true, key:m.key, context:i.config?.context_length, parallel:i.config?.parallel,
+          reasoning:m.capabilities?.reasoning?.allowed_options || [],
+        })));
+      return { endpoint:origin, models:loaded, available:true };
+    }
     const native = await request('/api/v0/models');
     if (!Array.isArray(native.data)) throw new Error('Not LM Studio');
     models = native.data
@@ -83,6 +93,7 @@ export class RunManager {
       taskReady: docker.ready && harbor.ready && image.ready && existsSync(join(this.root, '.task-runtime-ready')) };
   }
   async start(input) {
+    if (this.calibration?.busy) throw Error('Wait for calibration to finish.');
     const config = parseConfig(input);
     if (config.model.endsWith(':cloud')) throw new Error('Select a downloaded local model; cloud models are excluded');
     const discovery = await discoverModels(config.endpoint);
@@ -111,8 +122,11 @@ export class RunManager {
       for (const file of walkFiles(path).sort()) hash.update(relative(path, file)).update(readFileSync(file));
       return [task, hash.digest('hex')];
     }));
-    const hardware = { platform: platform(), architecture: arch(), cpu: cpus()[0]?.model,
-      cpuCount: cpus().length, memoryBytes: totalmem() };
+    const hardware = await machine();
+    const capacity = backend.instance?.config?.context_length || backend.model?.loaded_context_length;
+    if (config.kind === 'tasks' && capacity && config.contextWindow > capacity)
+      throw Error('Context exceeds the loaded model window of ' + capacity + ' tokens.');
+    if (this.calibration?.busy) throw Error('Wait for calibration to finish.');
     const run = { id, status: 'queued', createdAt, config, backend, hardware, versions: VERSIONS, suite: 'local-v1@1.0.0', taskHashes,
       trials: [], summary: config.kind === 'tasks' ? summarize([], config.tasks.length * config.repeats) : null };
     this.runs.set(id, run); this.save(run); this.queue.push(id); this.pump();
@@ -207,5 +221,5 @@ export class RunManager {
     if (size > 2 * 1024 * 1024) return { path, text: 'File exceeds the 2 MB inspector limit. Open it from the saved run directory.', truncated: true };
     return { path, text: readFileSync(actual, 'utf8'), truncated: false };
   }
-  close() { this.closed = true; this.setupAbort.abort(); for (const id of [...this.queue]) this.cancel(id); if (this.active) this.cancel(this.active.id); }
+  close() { this.calibration?.controller.abort(); this.closed = true; this.setupAbort.abort(); for (const id of [...this.queue]) this.cancel(id); if (this.active) this.cancel(this.active.id); }
 }

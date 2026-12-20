@@ -95,7 +95,8 @@ export function summarize(trials, expected) {
   const sumKnown = key => trials.some(t => t[key] != null) ? trials.reduce((sum, t) => sum + (t[key] ?? 0), 0) : null;
   return { expected, completed: trials.length, passed, failed: trials.filter(t => t.status === 'failed').length,
     setupErrors, errors: trials.filter(t => t.status === 'error').length,
-    successRate: attempted ? passed / attempted : null,
+    successRate: trials.length && expected ? passed / expected : null,
+    gradedRate: attempted ? passed / attempted : null,
     checks: summarizeChecks(trials, expected),
     medianSeconds: median(trials.map(t => t.seconds)), inputTokens: sumKnown('inputTokens'), outputTokens: sumKnown('outputTokens'),
   };

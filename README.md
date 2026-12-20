@@ -1,9 +1,25 @@
 # the-benchmark
 
-A local LLM benchmark for measuring prompt processing, generation, concurrent requests and tool calls, with an optional Studio for independently graded coding tasks.
+Benchmark local models, optimize LM Studio settings for your hardware and compare verified work across configurations.
 
 [![npm](https://img.shields.io/npm/v/the-benchmark?style=flat-square)](https://www.npmjs.com/package/the-benchmark)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+
+## Benchmark → Optimize → Compare
+
+1. **Benchmark** a loaded model with serving tests or independently graded agent tasks.
+2. **Optimize** memory placement and context length for installed LM Studio models. Inspect memory estimates without loading weights, or run three checked requests per configuration.
+3. **Compare** downloaded reports from different machines and review successful work, errors, load time and latency.
+
+### Try the optimizer from this checkout
+
+```sh
+node cli.mjs optimize --detect
+node cli.mjs optimize
+node cli.mjs optimize --measure --contexts 16384,32768 --reasoning low > desktop.json
+```
+
+Use Node 22.22+ with the LM Studio CLI available. For measurements, enable the local server and unload existing models. Add `--model MODEL_KEY` to select a single model. The default estimate scans installed chat models, including newly downloaded ones. No Docker or cloud key is needed for calibration. See [calibration and hardware comparison](docs/studio.md#calibration-and-hardware-comparison).
 
 ## Quick start
 
