@@ -11,12 +11,12 @@ Benchmark local models, optimize LM Studio settings for your hardware and compar
 2. **Optimize** memory placement and context length for installed LM Studio models. Inspect memory estimates without loading weights, or run three checked requests per configuration.
 3. **Compare** downloaded reports from different machines and review successful work, errors, load time and latency.
 
-### Try the optimizer from this checkout
+### Try the optimizer
 
 ```sh
-node cli.mjs optimize --detect
-node cli.mjs optimize
-node cli.mjs optimize --measure --contexts 16384,32768 --reasoning low > desktop.json
+npx -y the-benchmark optimize --detect
+npx -y the-benchmark optimize
+npx -y the-benchmark optimize --measure --contexts 16384,32768 --reasoning low > desktop.json
 ```
 
 Use Node 22.22+ with the LM Studio CLI available. For measurements, enable the local server and unload existing models. Add `--model MODEL_KEY` to select a single model. The default estimate scans installed chat models, including newly downloaded ones. No Docker or cloud key is needed for calibration. See [calibration and hardware comparison](docs/studio.md#calibration-and-hardware-comparison).
