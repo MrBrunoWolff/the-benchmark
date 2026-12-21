@@ -12,8 +12,8 @@
       "source": "cloudflare/security-audit-skill",
       "sourceType": "github",
       "skillPath": "skills/security-audit/SKILL.md",
-      "computedHash": "df0d54d306c357ffbca083c3a88f8344086636c4a3affedb40eddabea4bd2aac",
-      "commit": "8304034de403082b389a20eeef0e19ad4bc2078c"
+      "computedHash": "df23e2827245d1e3128c698319ab88fbda0837053ba5d91ef08df8e4bb3211f7",
+      "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f"
     },
     "typesafe-ai": {
       "source": "typesafe-ai/skills",
