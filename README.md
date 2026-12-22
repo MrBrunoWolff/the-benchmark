@@ -31,7 +31,7 @@ npx -y the-benchmark
 bunx the-benchmark
 ```
 
-The CLI requires Node.js 18 or later, or Bun 1.4 or later. It detects a running local backend; pass `--target ollama` or `--target lmstudio` for unattended runs when both are available. Other OpenAI-compatible endpoints can be selected explicitly:
+The published CLI runs on Node.js 18 or later without Bun. You can also launch it with `bunx`. It detects a running local backend; pass `--target ollama` or `--target lmstudio` for unattended runs when both are available. Other OpenAI-compatible endpoints can be selected explicitly:
 
 ```sh
 npx -y the-benchmark --url http://localhost:8080
@@ -89,7 +89,7 @@ For development, clone the repository and install with `bun install --frozen-loc
 
 See the [CLI reference](https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/cli.md), [Studio guide](https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/studio.md), [decision-model guide](https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/decision-models.md) and [recorded results](https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/results.md). The [column naming proposal](https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/cli-column-proposal.md) is a design discussion, not current CLI behavior.
 
-For maintainer validation, see [QUALITY.md](https://github.com/MrBrunoWolff/the-benchmark/blob/main/QUALITY.md). Bun’s release-age policy can select an older eligible CLI; pin a version to check it explicitly, wait for it to age, or use npm. Reference guides are linked from GitHub so they remain accessible from the npm package.
+Repository development uses Bun 1.5.0. For maintainer validation, see [QUALITY.md](https://github.com/MrBrunoWolff/the-benchmark/blob/main/QUALITY.md). Bun’s release-age policy can select an older eligible CLI; pin a version to check it explicitly, wait for it to age, or use npm. Reference guides are linked from GitHub so they remain accessible from the npm package.
 
 ## Latest recorded results
 

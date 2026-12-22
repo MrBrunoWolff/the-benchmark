@@ -1,6 +1,6 @@
 {
   "name": "the-benchmark",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Minimal zero-dependency benchmark for local LLM servers (LM Studio, Ollama, llama.cpp, vLLM): prefill, generation, a live concurrency sweep, and a real agentic tool-calling loop.",
   "keywords": [
     "agentic",
@@ -66,8 +66,6 @@
     "check:security": "node scripts/quality.mjs security"
   },
   "engines": {
-    "bun": ">=1.5.0",
     "node": ">=18"
-  },
-  "packageManager": "bun@1.5.0"
+  }
 }
