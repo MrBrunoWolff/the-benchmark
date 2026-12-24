@@ -3,9 +3,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const UV_VERSION = '0.12.23';
+const UV_VERSION = '0.12.23';
 
-export function runtimeCommand(command, args, root, log = () => {}, signal) {
+function runtimeCommand(command, args, root, log = () => {}, signal) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { cwd: root, env: { ...process.env,
       UV_CACHE_DIR: join(root, '.uv-cache'), UV_PYTHON_INSTALL_DIR: join(root, '.python'),

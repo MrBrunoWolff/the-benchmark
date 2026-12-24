@@ -20,3 +20,5 @@ Where installed, lint must report zero warnings/errors and Knip must report zero
 (including stale configuration hints). React Doctor must complete its full scan, report no
 warnings/errors, and return 100/100 for every scanned project. An unavailable score fails
 rather than being reported as 100. Generated and vendored artifacts retain scoped exclusions.
+
+Run `bun run check` for type-aware lint, Knip and the strict React Doctor scan of Studio (install with `npm ci --prefix studio`). Use `bun run doctor:ci` to reproduce the score gate separately.

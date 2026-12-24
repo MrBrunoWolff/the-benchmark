@@ -15,7 +15,7 @@ export function createActions(manager) {
     calibrate: defineAction({
       description: 'Estimate or measure local settings',
       schema: z
-        .object({
+        .strictObject({
           key: z.string().max(200).optional(),
           live: z.boolean(),
           effort: z.enum(['auto', 'default', 'none', 'low', 'medium', 'high']).default('auto'),
@@ -23,8 +23,7 @@ export function createActions(manager) {
             .array(z.union([8192, 16384, 24576, 32768, 65536].map((v) => z.literal(v))))
             .min(1)
             .max(5),
-        })
-        .strict(),
+        }),
       run: (input) => begin(manager, input),
     }),
     calibration: defineAction({

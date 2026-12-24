@@ -1,0 +1,27 @@
+{
+  "workspaces": {
+    ".": {
+      "entry": [
+        "harness/tests/*.mjs",
+        "scripts/*.test.mjs",
+        "tests/*.ts"
+      ],
+      "project": [
+        "*.mjs",
+        "{harness,scripts,tests}/**/*.{ts,mjs}"
+      ]
+    },
+    "studio": {
+      "entry": [
+        "actions.mjs",
+        "tests/*.mjs"
+      ],
+      "project": [
+        "*.mjs",
+        "lib/*.mjs",
+        "src/*.jsx",
+        "tests/*.mjs"
+      ]
+    }
+  }
+}

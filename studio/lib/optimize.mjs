@@ -48,7 +48,9 @@ async function request(base, path, body) {
 
 export async function probe(base, id, reasoning, ask = request) {
   const samples = [];
-  for (const [task, prompt, expected] of probes) {
+  // Each sample measures latency on the same model in isolation.
+  async function sample(index) {
+    const [task, prompt, expected] = probes[index];
     const start = performance.now();
     try {
       const data = await ask(base, '/v1/chat/completions', {
@@ -74,9 +76,11 @@ export async function probe(base, id, reasoning, ask = request) {
       });
     } catch (error) {
       samples.push({ task, ms: Math.round(performance.now() - start), pass: false, error: error.message });
-      if (error.name === 'TimeoutError') break;
+      if (error.name === 'TimeoutError') return;
     }
+    if (index + 1 < probes.length) return sample(index + 1);
   }
+  await sample(0);
   return samples;
 }
 
@@ -144,10 +148,10 @@ export async function optimize({
     live,
     results: [],
   };
-  for (const model of models) {
+  async function evaluateModel(model) {
     const result = { model, estimates: [], trials: [], best: null };
     report.results.push(result);
-    for (const context of contexts) {
+    async function evaluateContext(context) {
       signal?.throwIfAborted();
       progress(model.key + ' · ' + context + ' tokens', report);
       const estimates = await plan(host.hardware, model, context);
@@ -165,6 +169,9 @@ export async function optimize({
         progress(JSON.stringify(result.trials.at(-1)), report);
       }
     }
+    // Live trials share one model server. Finish unloading before the next trial.
+    await contexts.reduce((previous, context) => previous.then(() => evaluateContext(context)), Promise.resolve());
   }
+  await models.reduce((previous, model) => previous.then(() => evaluateModel(model)), Promise.resolve());
   return report;
 }

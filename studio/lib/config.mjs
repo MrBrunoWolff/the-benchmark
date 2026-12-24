@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const RUNS = resolve(process.env.BENCHMARK_DATA_DIR || join(ROOT, 'out', 'studio'));
 export const VERSIONS = Object.freeze({ studio: '0.7.0', harbor: '0.24.0', pi: '1.0.4', agentNative: '0.226.0', adapter: '2' });
-export const RunSchema = z.object({
+export const RunSchema = z.strictObject({
   kind: z.enum(['tasks', 'speed']),
   endpoint: z.string().default('http://localhost:11434'),
   model: z.string().trim().min(1).max(200),
@@ -21,7 +21,7 @@ export const RunSchema = z.object({
   depths: z.array(z.number().int().min(0).max(65536)).min(1).max(5).default([0]),
   concurrency: z.array(z.number().int().min(1).max(16)).min(1).max(5).default([1, 2, 4]),
   genTokens: z.number().int().min(32).max(4096).default(256),
-}).strict();
+});
 
 // Studio is deliberately local-only. No remote providers, bearer keys, or URL redirects.
 export function localEndpoint(value) {

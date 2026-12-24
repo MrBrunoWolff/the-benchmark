@@ -46,10 +46,10 @@ test("already published version never invokes publish", async () => {
   assert.deepEqual(s.calls, ["view"]);
 });
 
-for (const [label, upload] of [
+for (const [label, upload] of /** @type {const} */ ([
   ["accepted upload", accepted],
   ["staged conflict", staged],
-]) {
+])) {
   test(`${label} waits for visibility without republishing`, async () => {
     const s = scenario([missing, upload, missing, visible]);
     await publishPackage(pkg, s.options);
@@ -102,10 +102,10 @@ for (const [format, stdout] of [
     assert.deepEqual(s.calls, ['view']);
   });
 
-  for (const [label, upload] of [
+  for (const [label, upload] of /** @type {const} */ ([
     ['accepted upload', accepted],
     ['staged conflict', staged],
-  ]) {
+  ])) {
     test(`${label} confirms ${format} response after polling`, async () => {
       const s = scenario([missing, upload, missing, { status: 0, stdout, stderr: '' }]);
       await publishPackage(pkg, s.options);

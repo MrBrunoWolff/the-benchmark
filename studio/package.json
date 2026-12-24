@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node server.mjs",
     "build": "vite build",
-    "test": "node --test tests/*.test.mjs ../harness/tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs ../harness/tests/*.test.mjs",
+    "doctor": "react-doctor -y . --verbose"
   },
   "dependencies": {
     "@agent-native/core": "0.245.0",
@@ -15,6 +16,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "knip": "6.57.0",
+    "react-doctor": "0.9.23",
     "vite": "8.4.4"
   },
   "engines": {
@@ -28,8 +31,8 @@
       "cross-spawn": "7.1.2"
     },
     "@anthropic-ai/sdk": "0.91.1",
-    "@better-auth/drizzle-adapter": "1.7.12",
-    "better-auth": "1.7.12",
+    "@better-auth/drizzle-adapter": "1.7.31",
+    "better-auth": "1.7.31",
     "esbuild": "0.28.1",
     "@modelcontextprotocol/client": {
       "cross-spawn": "7.1.2",
@@ -40,6 +43,9 @@
     "magic-string": "1.4.3",
     "undici": "7.30.1",
     "zod": "4.6.7",
-    "ws": "8.23.1"
+    "ws": "8.23.1",
+    "htmlparser2": {
+      "domutils": "^4.1.2"
+    }
   }
 }

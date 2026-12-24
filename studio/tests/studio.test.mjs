@@ -168,7 +168,7 @@ test('first verified run prepares its runtime, reports setup errors and retries 
     assert.equal(manager.list().length, 0);
     const run = await manager.start(config);
     assert.equal(attempts, 2); assert.equal(manager.setup.status, 'ready');
-    const job = JSON.parse((await manager.file(run.id, 'harbor.json')).text);
+    const job = JSON.parse(manager.file(run.id, 'harbor.json').text);
     assert.equal(job.jobs_dir, join(directory, run.id));
     assert.ok(job.tasks[0].path.startsWith(ROOT));
     child.emit('close', 1);

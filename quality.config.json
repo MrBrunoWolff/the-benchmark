@@ -4,6 +4,7 @@
   "node": "24.x",
   "stages": {
     "code": [
+      ["bun", "run", "check"],
       ["node", "--test", "scripts/publish-npm.test.mjs"],
       ["bun", "run", "test"],
       ["node", "--check", "bench.mjs"],

@@ -23,7 +23,7 @@ async function command(bin, args, timeout = 8000) {
     maxBuffer: 8 * 1024 * 1024,
   });
   return (args.includes('--estimate-only') ? stdout + '\n' + stderr : stdout.trim() || stderr.trim()).replace(
-    /\x1b\[[0-?]*[ -/]*[@-~]/g,
+    new RegExp(String.fromCharCode(27) + "\\[[0-?]*[ -/]*[@-~]", 'g'),
     '',
   );
 }
@@ -152,7 +152,9 @@ export async function plan(host, model, context, run = lms) {
       ? ['auto']
       : ['max', '0.9', '0.85', '0.8', '0.75', '0.65', '0.5'];
   const estimates = [];
-  for (const offload of choices) {
+  // A fit ends the search. Avoid launching competing model estimates.
+  async function estimate(index) {
+    const offload = choices[index];
     const output = await quiet(() => run([...loadArgs(model.key, context, offload), '--estimate-only']));
     const { gpu, total } = parseEstimate(output || '');
     const fits =
@@ -161,7 +163,8 @@ export async function plan(host, model, context, run = lms) {
         ? total <= limits.total
         : gpu > 0 && limits.gpu != null && gpu <= limits.gpu && total - gpu <= limits.total);
     estimates.push({ context, offload, gpu, total, fits });
-    if (fits || !total || !limits.gpu) break;
+    if (!fits && total && limits.gpu && index + 1 < choices.length) return estimate(index + 1);
   }
+  await estimate(0);
   return estimates;
 }

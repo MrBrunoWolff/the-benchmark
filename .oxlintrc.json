@@ -1,0 +1,6 @@
+{
+  "ignorePatterns": [
+    "studio/dist/**",
+    "**/node_modules/**"
+  ]
+}

@@ -1511,7 +1511,7 @@ if (phases.includes('concurrent')) {
         dash.stop();
       }
       const seconds = (performance.now() - s0) / 1000;
-      for (const slot of slots) if (slot.error) dash.note(`slot ${slot.id} failed — ${slot.error}`);
+      for (const slot of slots) if (slot.error) dash.note(`slot ${slot.id} failed — ${String(slot.error)}`);
 
       const ok = rs.filter(Boolean);
       const outTotal = sum(ok.map((r) => r.outTokens));
@@ -1579,7 +1579,7 @@ if (phases.includes('concurrent')) {
       : `${tasks.length} task${tasks.length === 1 ? '' : 's'} (${plannedCount} planned, ${tasks.length - plannedCount} generated — the planner returned no usable JSON for those)`);
 
     const slots = Array.from({ length: workers }, (_, i) => newSlot(i + 1, def.maxTokens));
-    const outcomes = new Array(tasks.length);
+    const outcomes = Array.from({ length: tasks.length });
     const dash = createDashboard(slots, { title: `${workers} slot${workers === 1 ? '' : 's'} working through ${tasks.length} ${def.label} task${tasks.length === 1 ? '' : 's'}`, showTask: true });
     dash.start();
     const s0 = performance.now();

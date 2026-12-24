@@ -9,7 +9,7 @@ import { walkFiles, readJson, taskResults, summarize, parseSpeedOutput } from '.
 import { setupTaskRuntime } from '../../scripts/setup-runtime.mjs';
 
 const exec = promisify(execFile);
-const stripAnsi = text => text.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '');
+const stripAnsi = text => text.replace(new RegExp(String.fromCharCode(27) + "\\[[0-?]*[ -/]*[@-~]", 'g'), '');
 async function backendSnapshot(endpoint, model) {
   const read = async path => {
     try {
@@ -221,5 +221,5 @@ export class RunManager {
     if (size > 2 * 1024 * 1024) return { path, text: 'File exceeds the 2 MB inspector limit. Open it from the saved run directory.', truncated: true };
     return { path, text: readFileSync(actual, 'utf8'), truncated: false };
   }
-  close() { this.calibration?.controller.abort(); this.closed = true; this.setupAbort.abort(); for (const id of [...this.queue]) this.cancel(id); if (this.active) this.cancel(this.active.id); }
+  close() { this.calibration?.controller.abort(); this.closed = true; this.setupAbort.abort(); for (const id of this.queue.slice()) this.cancel(id); if (this.active) this.cancel(this.active.id); }
 }

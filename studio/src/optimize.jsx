@@ -62,30 +62,7 @@ export function Optimize({ action, host, job, update, active, setError }) {
     }
   }
   const report = job.report || job.saved?.[0];
-  const saved = configurations(
-    job.saved.filter(
-      (r) =>
-        r.live &&
-        r.hardware.cpu === host?.hardware.cpu &&
-        r.hardware.gpu === host?.hardware.gpu &&
-        r.hardware.hostMemoryBytes === host?.hardware.hostMemoryBytes,
-    ),
-  );
-  const recommendations = (host?.models || [])
-    .filter((m) => !key || key === m.key)
-    .map((m) => {
-      const best = saved.find(
-        (g) =>
-          g.qualified &&
-          g.model.key === m.key &&
-          g.model.variant === m.variant &&
-          g.model.sizeBytes === m.sizeBytes &&
-          contexts.includes(g.trial.context) &&
-          (effort === 'auto' || g.trial.reasoning === effort),
-      );
-      return best;
-    })
-    .filter(Boolean);
+  const recommendations = recommend(job, host, key, contexts, effort);
   return (
     <>
       <section className="panel tune">
@@ -162,112 +139,29 @@ export function Optimize({ action, host, job, update, active, setError }) {
         {active && <p>Wait for the active benchmark to finish.</p>}
         <p role="status">{job.error || job.label}</p>
       </section>
-      {recommendations.length > 0 && (
-        <section className="panel tune">
-          <h2>Best measured settings on this machine</h2>
-          <p>
-            Fastest passing median for each installed variant within the selected windows. Uncheck smaller
-            windows if you need more context. Load time is separate.
-          </p>
-          {recommendations.map((g) => (
-            <article key={g.key}>
-              <h3>
-                {g.model.name} · {g.trial.context / 1024}K · {seconds(g.median)}
-              </h3>
-              <p>
-                {g.trial.reasoning} reasoning · {g.times.length}/{g.attempts} complete trials ·{' '}
-                {g.trial.gpu?.toFixed(2) ?? '—'} GiB estimated GPU memory
-              </p>
-              <code>{loadCommand({ model: g.model, best: g.trial })}</code>
-            </article>
-          ))}
-        </section>
-      )}
-      {report && (
-        <section className="panel tune">
-          <div className="panel-heading">
-            <h2>{report.live ? 'Measured settings' : 'Memory estimates'}</h2>
-            {!job.busy && <Export report={report} />}
-          </div>
-          <p>
-            {report.hardware.gpu || report.hardware.cpu} · {new Date(report.createdAt).toLocaleString()}
-          </p>
-          {report.results.map((r) => (
-            <article key={r.model.key}>
-              <h3>
-                {r.model.name} · {r.model.params} · {r.model.quant}
-              </h3>
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      {[
-                        'Context',
-                        'Offload',
-                        'GPU est.',
-                        'Total est.',
-                        'Checks',
-                        'Thinking tokens',
-                        'Load',
-                        'Work',
-                      ].map((t) => (
-                        <th key={t}>{t}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {r.estimates
-                      .filter(
-                        (e) =>
-                          e.fits ||
-                          (!r.estimates.some((x) => x.context === e.context && x.fits) &&
-                            r.estimates.findLast((x) => x.context === e.context) === e),
-                      )
-                      .map((e) => {
-                        const trial = r.trials.find((t) => t.context === e.context);
-                        return (
-                          <tr key={e.context}>
-                            <td>{e.context / 1024}K</td>
-                            <td>{e.offload}</td>
-                            <td>{e.gpu?.toFixed(2) ?? '—'}</td>
-                            <td>{e.total?.toFixed(2) ?? '—'}</td>
-                            <td>
-                              {!e.fits
-                                ? 'No safe estimate'
-                                : trial?.error ||
-                                  (trial ? trial.samples.filter((s) => s.pass).length + '/3' : '—')}
-                            </td>
-                            <td>
-                              {trial?.samples?.some((s) => s.thinking != null)
-                                ? trial.samples.reduce((n, s) => n + (s.thinking ?? 0), 0)
-                                : '—'}
-                            </td>
-                            <td>{seconds(trial?.loadMs)}</td>
-                            <td>{seconds(trial?.elapsedMs)}</td>
-                          </tr>
-                        );
-                      })}
-                  </tbody>
-                </table>
-              </div>
-              {r.best && (
-                <>
-                  <p>
-                    <b>Fastest passing trial</b> · {r.best.context / 1024}K · reasoning {r.best.reasoning} ·{' '}
-                    {seconds(r.best.elapsedMs)}
-                  </p>
-                  <code>{loadCommand(r)}</code>
-                </>
-              )}
-              {!r.estimates.length && <p>No estimates yet. Check the supported context lengths.</p>}
-            </article>
-          ))}
-          <p>
-            Memory in GiB. The fastest complete set of three correct answers wins. Load time is separate.
-            These short probes do not test full-window recall or sustained workload speed.
-          </p>
-        </section>
-      )}
+      <Recommendations recommendations={recommendations}/>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      <ReportPanel report={report} job={job}/>
+
     </>
   );
 }
@@ -373,8 +267,8 @@ export function MachineComparison({ reports, imported, setImported, setError }) 
           </div>
         </article>
       )}
-      {records.map((r, i) => (
-        <article key={i}>
+      {records.map((r) => (
+        <article key={r.createdAt}>
           <div className="panel-heading">
             <h3>
               {r.hardware.gpu || r.hardware.cpu} · {memory(r.hardware.hostMemoryBytes)} RAM
@@ -412,4 +306,148 @@ export function MachineComparison({ reports, imported, setImported, setError }) 
       ))}
     </section>
   );
+}
+
+function ReportPanel({ report, job }) {
+  return <>
+      {report && (
+        <section className="panel tune">
+          <div className="panel-heading">
+            <h2>{report.live ? 'Measured settings' : 'Memory estimates'}</h2>
+            {!job.busy && <Export report={report} />}
+          </div>
+          <p>
+            {report.hardware.gpu || report.hardware.cpu} · {new Date(report.createdAt).toLocaleString()}
+          </p>
+          {report.results.map((r) => (
+            <article key={r.model.key}>
+              <h3>
+                {r.model.name} · {r.model.params} · {r.model.quant}
+              </h3>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      {[
+                        'Context',
+                        'Offload',
+                        'GPU est.',
+                        'Total est.',
+                        'Checks',
+                        'Thinking tokens',
+                        'Load',
+                        'Work',
+                      ].map((t) => (
+                        <th key={t}>{t}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {r.estimates
+                      .filter(
+                        (e) =>
+                          e.fits ||
+                          (!r.estimates.some((x) => x.context === e.context && x.fits) &&
+                            r.estimates.findLast((x) => x.context === e.context) === e),
+                      )
+                      .map((e) => {
+                        const trial = r.trials.find((t) => t.context === e.context);
+                        return (
+                          <tr key={e.context}>
+                            <td>{e.context / 1024}K</td>
+                            <td>{e.offload}</td>
+                            <td>{e.gpu?.toFixed(2) ?? '—'}</td>
+                            <td>{e.total?.toFixed(2) ?? '—'}</td>
+                            <td>
+                              {!e.fits
+                                ? 'No safe estimate'
+                                : trial?.error ||
+                                  (trial ? trial.samples.filter((s) => s.pass).length + '/3' : '—')}
+                            </td>
+                            <td>
+                              {trial?.samples?.some((s) => s.thinking != null)
+                                ? trial.samples.reduce((n, s) => n + (s.thinking ?? 0), 0)
+                                : '—'}
+                            </td>
+                            <td>{seconds(trial?.loadMs)}</td>
+                            <td>{seconds(trial?.elapsedMs)}</td>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
+              </div>
+              {r.best && (
+                <>
+                  <p>
+                    <b>Fastest passing trial</b> · {r.best.context / 1024}K · reasoning {r.best.reasoning} ·{' '}
+                    {seconds(r.best.elapsedMs)}
+                  </p>
+                  <code>{loadCommand(r)}</code>
+                </>
+              )}
+              {!r.estimates.length && <p>No estimates yet. Check the supported context lengths.</p>}
+            </article>
+          ))}
+          <p>
+            Memory in GiB. The fastest complete set of three correct answers wins. Load time is separate.
+            These short probes do not test full-window recall or sustained workload speed.
+          </p>
+        </section>
+      )}
+  </>;
+}
+
+function recommend(job, host, key, contexts, effort) {
+  const saved = configurations(
+    job.saved.filter(
+      (r) =>
+        r.live &&
+        r.hardware.cpu === host?.hardware.cpu &&
+        r.hardware.gpu === host?.hardware.gpu &&
+        r.hardware.hostMemoryBytes === host?.hardware.hostMemoryBytes,
+    ),
+  );
+  const selectedContexts = new Set(contexts);
+  return (host?.models || [])
+    .filter((m) => !key || key === m.key)
+    .map((m) => {
+      const best = saved.find(
+        (g) =>
+          g.qualified &&
+          g.model.key === m.key &&
+          g.model.variant === m.variant &&
+          g.model.sizeBytes === m.sizeBytes &&
+          selectedContexts.has(g.trial.context) &&
+          (effort === 'auto' || g.trial.reasoning === effort),
+      );
+      return best;
+    })
+    .filter(Boolean);
+}
+
+function Recommendations({ recommendations }) {
+  return <>
+      {recommendations.length > 0 && (
+        <section className="panel tune">
+          <h2>Best measured settings on this machine</h2>
+          <p>
+            Fastest passing median for each installed variant within the selected windows. Uncheck smaller
+            windows if you need more context. Load time is separate.
+          </p>
+          {recommendations.map((g) => (
+            <article key={g.key}>
+              <h3>
+                {g.model.name} · {g.trial.context / 1024}K · {seconds(g.median)}
+              </h3>
+              <p>
+                {g.trial.reasoning} reasoning · {g.times.length}/{g.attempts} complete trials ·{' '}
+                {g.trial.gpu?.toFixed(2) ?? '—'} GiB estimated GPU memory
+              </p>
+              <code>{loadCommand({ model: g.model, best: g.trial })}</code>
+            </article>
+          ))}
+        </section>
+      )}
+  </>;
 }

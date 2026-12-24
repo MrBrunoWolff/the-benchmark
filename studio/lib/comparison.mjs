@@ -13,7 +13,7 @@ export function toggleComparison(ids, run, runs) {
 export function comparisonDifferences(runs) {
   if (runs.length < 2) return [];
   const fields = {
-    'Task selection': r => [...r.config.tasks].sort(),
+    'Task selection': r => [...r.config.tasks].sort((a, b) => a.localeCompare(b)),
     'Task versions': r => r.taskHashes,
     'Check verifier revisions': r => Object.fromEntries((r.trials || []).filter(t => t.checks?.verifierHash).map(t => [t.task, t.checks.verifierHash])),
     'Harness versions': r => r.versions,

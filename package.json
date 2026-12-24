@@ -63,7 +63,12 @@
     "harness:test": "python3 -m unittest discover -s harness/tests -p 'test_*.py'",
     "check:ci": "node scripts/quality.mjs",
     "check:code": "node scripts/quality.mjs code",
-    "check:security": "node scripts/quality.mjs security"
+    "check:security": "node scripts/quality.mjs security",
+    "lint": "bun lint --no-script --type-aware --deny-warnings bench.mjs cli.mjs scripts tests harness studio",
+    "knip": "studio/node_modules/.bin/knip --treat-config-hints-as-errors",
+    "doctor": "bun run --cwd studio doctor",
+    "doctor:ci": "node scripts/check-doctor.mjs",
+    "check": "bun run lint && bun run knip && bun run doctor:ci"
   },
   "engines": {
     "node": ">=18"
