@@ -4,7 +4,7 @@ import { join, extname } from 'node:path';
 import { createServer as createViteServer } from 'vite';
 import { createActions } from './actions.mjs';
 import { RunManager } from './lib/runner.mjs';
-import { ROOT, RUNS, safeRelative } from './lib/config.mjs';
+import { ROOT, RUNS, catalog, safeRelative } from './lib/config.mjs';
 
 export async function startServer({ port = Number(process.env.BENCHMARK_PORT || 4310), manager = new RunManager(), production = process.argv.includes('--production') } = {}) {
   const actions = createActions(manager);
@@ -25,7 +25,7 @@ export async function startServer({ port = Number(process.env.BENCHMARK_PORT || 
         let raw = '';
         for await (const chunk of req) { raw += chunk; if (raw.length > 64000) throw new Error('Request too large'); }
         const input = JSON.parse(raw || '{}');
-        if (path === '/api/suite') return json(res, 200, JSON.parse(readFileSync(join(ROOT, 'tasks/local-v1/suite.json'), 'utf8')));
+        if (path === '/api/suite') return json(res, 200, catalog);
         const name = path.slice('/api/'.length);
         if (!Object.hasOwn(actions, name)) return json(res, 404, { error: 'Unknown action' });
         return json(res, 200, await actions[name].run(input, { caller: 'frontend' }));

@@ -1,14 +1,21 @@
+import { readFileSync } from 'node:fs';
+import { fleet } from '../../tasks/fleet-v1/index.mjs';
 import { z } from 'zod';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const RUNS = resolve(process.env.BENCHMARK_DATA_DIR || join(ROOT, 'out', 'studio'));
 export const VERSIONS = Object.freeze({ studio: '0.7.0', harbor: '0.24.0', pi: '1.0.4', agentNative: '0.226.0', adapter: '2' });
+const foundations = JSON.parse(readFileSync(join(ROOT, 'tasks/local-v1/suite.json'), 'utf8'));
+const defaults = foundations.tasks.map(t => t.id);
+const defaultIds = new Set(defaults);
+export const catalog = { tasks: [...foundations.tasks, ...fleet] };
 export const RunSchema = z.strictObject({
   kind: z.enum(['tasks', 'speed']),
   endpoint: z.string().default('http://localhost:11434'),
   model: z.string().trim().min(1).max(200),
-  tasks: z.array(z.enum(['money-split', 'csv-parser', 'ticket-triage'])).min(1).default(['money-split', 'csv-parser', 'ticket-triage']),
+  tasks: z.array(z.enum(catalog.tasks.map(t => t.id))).min(1).default(defaults),
+  skillMode: z.enum(['guided','baseline']).optional(),
   repeats: z.number().int().min(1).max(10).default(1),
   maxTurns: z.number().int().min(1).max(100).default(24),
   maxTokens: z.number().int().min(256).max(32768).default(4096),
@@ -43,6 +50,10 @@ export function parseConfig(input) {
   config.endpoint = localEndpoint(config.endpoint);
   if (config.kind === 'speed') config.temperature = 0;
   config.tasks = [...new Set(config.tasks)];
+  if (config.tasks.some(id => !defaultIds.has(id))) {
+    if (config.kind !== 'tasks' || config.tasks.some(id => defaultIds.has(id))) throw Error('Select only fleet tasks for a fleet run');
+    config.skillMode ??= 'baseline';
+  } else if (config.skillMode) throw Error('Skill modes require fleet tasks');
   config.phases = [...new Set(config.phases)];
   if (config.maxTokens >= config.contextWindow) throw new Error('Output budget must be smaller than the context window');
   return config;
@@ -59,7 +70,7 @@ export function harborConfig(config, id, root = ROOT, runs = join(root, 'out', '
         temperature: config.temperature, reasoning: config.reasoning },
       env: { OPENAI_API_KEY: 'local-benchmark', OPENAI_BASE_URL: containerEndpoint(config.endpoint) },
     }],
-    tasks: config.tasks.map(task => ({ path: join(root, 'tasks', 'local-v1', task) })),
+    tasks: config.tasks.map(task => ({ path: config.skillMode ? join(runs, id, 'fixtures', task) : join(root, 'tasks', 'local-v1', task) })),
   };
 }
 export function safeRelative(root, relative) {

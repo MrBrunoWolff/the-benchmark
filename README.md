@@ -55,8 +55,8 @@ Both modes work directly from the package, without cloning or a global install:
 | Local UI | `npx -y the-benchmark studio` | `bunx the-benchmark studio` |
 | Help | `npx -y the-benchmark --help` | `bunx the-benchmark --help` |
 
-In Studio, **Compare models** charts saved verified-task runs by task. Select one
-run per model; selecting a newer attempt replaces that model's previous selection.
+In Studio, **Compare** charts saved runs by task. Select one
+run per model and skill mode to compare two configurations side by side.
 The charts show passes out of all planned attempts and median time for passing
 attempts, with configuration differences and errors visible alongside the results.
 
@@ -68,7 +68,10 @@ attempts, with configuration differences and errors visible alongside the result
 - Optional Studio with run history, comparison and separately graded task artifacts.
 - Decision-model comparisons for Jev and Cloudflare Clef.
 
-The three bundled verified tasks are an integration suite, not a broad coding leaderboard. Compare runs with the same tasks, budgets, server configuration and hardware.
+Studio defaults to three smoke tasks. The optional **Personal fleet** suite adds
+20 engineering tasks and 95 deterministic checks. Run a baseline, then choose
+**Run guided** to repeat the same work with the matching skill instructions.
+[See the evaluation protocol](docs/studio.md#personal-fleet-skill-evals).
 
 ## Scripts
 

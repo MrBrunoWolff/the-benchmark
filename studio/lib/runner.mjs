@@ -1,3 +1,4 @@
+import { fleet, materialize } from '../../tasks/fleet-v1/index.mjs';
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { mkdirSync, writeFileSync, renameSync, readFileSync, readdirSync, existsSync, realpathSync, statSync } from 'node:fs';
@@ -116,18 +117,22 @@ export class RunManager {
     if (this.closed) throw new Error('Studio is stopping');
     const backend = await backendSnapshot(config.endpoint, config.model);
     const id = randomUUID(), createdAt = new Date().toISOString();
+    const capacity = backend.instance?.config?.context_length || backend.model?.loaded_context_length;
+    if (config.kind === 'tasks' && capacity && config.contextWindow > capacity)
+      throw Error('Context exceeds the loaded model window of ' + capacity + ' tokens.');
     const taskHashes = Object.fromEntries(config.tasks.map(task => {
-      const path = join(this.root, 'tasks/local-v1', task);
+      const path = config.skillMode
+        ? materialize(join(this.directory, id, 'fixtures'), task, config.skillMode)
+        : join(this.root, 'tasks/local-v1', task);
       const hash = createHash('sha256');
       for (const file of walkFiles(path).sort()) hash.update(relative(path, file)).update(readFileSync(file));
       return [task, hash.digest('hex')];
     }));
     const hardware = await machine();
-    const capacity = backend.instance?.config?.context_length || backend.model?.loaded_context_length;
-    if (config.kind === 'tasks' && capacity && config.contextWindow > capacity)
-      throw Error('Context exceeds the loaded model window of ' + capacity + ' tokens.');
     if (this.calibration?.busy) throw Error('Wait for calibration to finish.');
-    const run = { id, status: 'queued', createdAt, config, backend, hardware, versions: VERSIONS, suite: 'local-v1@1.0.0', taskHashes,
+    const selectedTasks = new Set(config.tasks);
+    const skillByTask = config.skillMode ? Object.fromEntries(fleet.filter(t => selectedTasks.has(t.id)).map(t => [t.id, t.skill])) : undefined;
+    const run = { id, skillByTask, status: 'queued', createdAt, config, backend, hardware, versions: VERSIONS, suite: config.skillMode ? 'fleet-v1@1.0.0' : 'local-v1@1.0.0', taskHashes,
       trials: [], summary: config.kind === 'tasks' ? summarize([], config.tasks.length * config.repeats) : null };
     this.runs.set(id, run); this.save(run); this.queue.push(id); this.pump();
     return run;
@@ -203,7 +208,8 @@ export class RunManager {
   detail(id) {
     const run = this.get(id), directory = join(this.directory, id);
     let consoleText = ''; try { consoleText = readFileSync(join(directory, 'console.log'), 'utf8').slice(-80000); } catch {}
-    const files = walkFiles(directory).filter(path => !path.endsWith('/run.json')).map(path => ({ path: relative(directory, path), size: statSync(path).size }));
+    const files = walkFiles(directory, { excludeRoot: new Set(['fixtures', 'run.json']) })
+      .map(path => ({ path: relative(directory, path), size: statSync(path).size }));
     // Pi events are written by Harbor into the mounted agent log directory.
     const streams = files.filter(f => f.path.endsWith('/agent/pi.txt'));
     const events = streams.flatMap(f => {

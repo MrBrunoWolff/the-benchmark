@@ -146,6 +146,23 @@ test('model discovery uses loaded LM Studio models and supports generic endpoint
   } finally { await new Promise(resolve => server.close(resolve)); }
 });
 
+test('generated fixtures do not consume the inspector file budget', t => {
+  const runs = mkdtempSync(join(tmpdir(), 'benchmark-inspector-'));
+  const id = randomUUID();
+  const root = join(runs, id);
+  t.after(() => rmSync(runs, { recursive: true, force: true }));
+  mkdirSync(join(root, 'fixtures'), { recursive: true });
+  writeFileSync(join(root, 'run.json'), JSON.stringify({ id, status: 'completed' }));
+  for (let i = 0; i < 800; i++) writeFileSync(join(root, 'fixtures', String(i)), '');
+  mkdirSync(join(root, 'job', 'trial', 'fixtures'), { recursive: true });
+  writeFileSync(join(root, 'job', 'trial', 'fixtures', 'result.txt'), 'ok');
+  const manager = new RunManager({ runs });
+  t.after(() => manager.close());
+  assert.deepEqual(manager.detail(id).files, [
+    { path: join('job', 'trial', 'fixtures', 'result.txt'), size: 2 },
+  ]);
+});
+
 test('typed actions validate input before calling the runner', async () => {
   const actions = createActions({ start: () => assert.fail('invalid input reached runner') });
   await assert.rejects(() => actions.startRun.run({ kind: 'tasks', model: 'muse', repeats: -1 }));
@@ -171,6 +188,13 @@ test('first verified run prepares its runtime, reports setup errors and retries 
     const job = JSON.parse(manager.file(run.id, 'harbor.json').text);
     assert.equal(job.jobs_dir, join(directory, run.id));
     assert.ok(job.tasks[0].path.startsWith(ROOT));
+    child.emit('close', 1);
+    const fleet = await manager.start({ ...config, tasks: ['npm-version'], skillMode: 'guided' });
+    const guided = JSON.parse(manager.file(fleet.id, 'harbor.json').text);
+    assert.equal(guided.tasks[0].path, join(directory, fleet.id, 'fixtures', 'npm-version'));
+    assert.equal(fleet.skillByTask['npm-version'], 'debug-runtime');
+    assert.equal(fleet.suite, 'fleet-v1@1.0.0');
+    assert.match(fleet.taskHashes['npm-version'], /^[0-9a-f]{64}$/);
     child.emit('close', 1);
   } finally { manager.close(); await new Promise(resolve => server.close(resolve)); rmSync(directory, { recursive: true, force: true }); }
 });

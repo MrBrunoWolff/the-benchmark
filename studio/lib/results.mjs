@@ -3,13 +3,13 @@ import { join, relative } from 'node:path';
 import { isBudgetAbort } from '../../harness/pi-extension.mjs';
 import { parseCheckReport, summarizeChecks } from './checks.mjs';
 
-export function walkFiles(root, limit = 800, depth = 0) {
+export function walkFiles(root, { limit = 800, depth = 0, excludeRoot } = {}) {
   if (!existsSync(root) || depth > 7) return [];
   const found = [];
   for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (entry.isSymbolicLink()) continue;
+    if (entry.isSymbolicLink() || excludeRoot?.has(entry.name)) continue;
     const path = join(root, entry.name);
-    if (entry.isDirectory()) found.push(...walkFiles(path, limit - found.length, depth + 1));
+    if (entry.isDirectory()) found.push(...walkFiles(path, { limit: limit - found.length, depth: depth + 1 }));
     else if (entry.isFile()) found.push(path);
     if (found.length >= limit) break;
   }
@@ -26,8 +26,13 @@ const duration = timing => timing?.finished_at && timing?.started_at
 
 export function taskResults(directory) {
   const trials = [];
-  for (const file of walkFiles(join(directory, 'job'))) {
-    if (!file.endsWith('/result.json')) continue;
+  // Each Harbor trial has one direct result. Artifact volume must never truncate the score.
+  const job = join(directory, 'job');
+  if (!existsSync(job)) return trials;
+  for (const entry of readdirSync(job, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const file = join(job, entry.name, 'result.json');
+    if (!existsSync(file) || !lstatSync(file).isFile()) continue;
     const result = readJson(file);
     if (!result?.trial_name) continue;
     const rewards = result.verifier_result?.rewards;

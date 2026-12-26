@@ -6,13 +6,15 @@ const stable = value => JSON.stringify(value && typeof value === 'object'
 export function toggleComparison(ids, run, runs) {
   if (ids.includes(run.id)) return ids.filter(id => id !== run.id);
   if (run.config.kind !== 'tasks' || ['queued', 'running', 'cancelling'].includes(run.status)) return ids;
-  // Choosing another attempt replaces the previous run for that model.
-  return [...ids.filter(id => runs.find(r => r.id === id)?.config.model !== run.config.model), run.id];
+  // Keep both sides of a same-model skill experiment.
+  const key = r => JSON.stringify([r?.config.model, r?.config.skillMode]);
+  return [...ids.filter(id => key(runs.find(r => r.id === id)) !== key(run)), run.id];
 }
 
 export function comparisonDifferences(runs) {
   if (runs.length < 2) return [];
   const fields = {
+    'Skill mode': r => r.config.skillMode,
     'Task selection': r => [...r.config.tasks].sort((a, b) => a.localeCompare(b)),
     'Task versions': r => r.taskHashes,
     'Check verifier revisions': r => Object.fromEntries((r.trials || []).filter(t => t.checks?.verifierHash).map(t => [t.task, t.checks.verifierHash])),
@@ -45,5 +47,17 @@ export function taskComparison(run, task) {
     missing: Math.max(0, run.config.repeats - trials.length),
     rate: passed.length / run.config.repeats,
     median: times.length ? times.length % 2 ? times[middle] : (times[middle - 1] + times[middle]) / 2 : null,
+  };
+}
+
+export function skillComparison(run, skill) {
+  const tasks = run.config.tasks.filter(id => run.skillByTask?.[id] === skill);
+  if (!tasks.length) return null;
+  const selected = new Set(tasks);
+  const trials = run.trials.filter(t => selected.has(t.task));
+  return {
+    passed: trials.filter(t => t.status === 'passed').length,
+    graded: trials.filter(t => ['passed', 'failed'].includes(t.status)).length,
+    planned: tasks.length * run.config.repeats,
   };
 }

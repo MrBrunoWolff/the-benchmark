@@ -88,6 +88,49 @@ separately; success is passes divided by all planned attempts. The exported grad
 review errors and completion counts alongside the percentage. Turn and time budgets
 are recorded, and automatic trial retries are disabled.
 
+### Personal fleet skill evals
+
+1. Start Studio from the checkout with `npm run studio`. Choose a local model,
+   then **Personal fleet · baseline** under **Task suite**. All 20 tasks are
+   selected. Choose a skill group to start with five.
+2. Run the benchmark. Once it finishes, select **Run guided** to reuse the model,
+   task selection, repeats and budgets. Each guided prompt appends one pinned skill.
+3. Select both runs in **Compare**. Read passes per planned attempt by skill,
+   then inspect individual cases, errors, time and token counts. A five-task
+   group with two repeats has ten planned attempts in each mode. Keep the
+   server settings fixed and alternate run order over repeated experiments.
+
+| Skill | Five reduced tasks |
+| --- | --- |
+| debug-runtime | npm version responses, publish polling, 3D scaffolding, memory units, D1 bindings |
+| engineering-rigor | Worker traffic allocation, JS chunk budgets, model inventory, shared memory, success rates |
+| hillclimb | Holiday and place limits, event lookup, unread counts, trial aggregation |
+| update-skill-sources | Tree integrity, regular files, catalog drift, license changes, review exit codes |
+
+These are offline JavaScript reproductions of behavior from the-benchmark,
+the-starter-kit, the-system-one, venturo-events and the-skills. Each definition
+under `tasks/fleet-v1` records a source revision and file. Some cases introduce a
+regression or batch a real operation to create a measurable exercise. Optimization
+checks count input array reads. They do not establish a wall-clock improvement.
+
+The npm package includes these offline tasks and the skill snapshots so guided
+runs need no external skill checkout. It does not bundle saved runs or model data.
+The guided text comes from the-skills revision `5dcf7c1`, with its license in
+`tasks/fleet-v1/skills`. The experiment measures the effect of providing those
+instructions on task outcomes. It does not test automatic skill selection,
+workflow compliance or changes in live repositories. Treat small differences
+as preliminary. The full task hashes include prompt text and will differ across
+modes. Check that verifier hashes match and that the same source revision was used.
+
+Studio generates isolated Harbor tasks under each run's `fixtures/` directory.
+Only starter files and a public example go into the agent image. A solution
+must pass all checks, including hidden cases. Run
+`node --test studio/tests/fleet.test.mjs` from the checkout after Studio setup
+to verify the paired inputs and grade both broken and reference implementations
+without Docker or model calls.
+
+### Saved runs and comparisons
+
 Runs are serialized to avoid competing for the same GPU. History, task hashes,
 configuration, available model digest/runtime metadata and host hardware, Harbor
 results, Pi trajectories, verifier logs and artifacts remain
@@ -96,9 +139,8 @@ budgets, server configuration and hardware. Model IDs alone do not identify exac
 weights or quantization; keep your server's model configuration when reporting scores.
 A cancelled run retains its logs; restarting Studio marks unfinished runs interrupted.
 
-Open **Compare models** to select saved verified-task runs from different models.
-One run per model is selected at a time; selecting another run of that model
-replaces its previous selection. At least two models are needed for the charts.
+Open **Compare** to select saved verified runs. The charts require two runs.
+Selecting another run for the same model and skill mode replaces the previous selection.
 Grouped bars show verified passes divided by planned attempts and median execution
 time for passing attempts only. Errors, missing results and tasks absent from a
 run remain explicit in the task table. Click a bar or table result to inspect the
