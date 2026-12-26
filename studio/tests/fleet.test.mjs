@@ -19,6 +19,12 @@ test('fleet is opt-in and cannot mix controls with foundations', () => {
   assert.throws(() => parseConfig({ ...base, skillMode: 'guided' }));
 });
 
+test('engineering tasks expose only public source references or generic categories', () => {
+  for (const { source } of fleet) {
+    assert.match(source, /^(?:(?:the-benchmark|the-starter-kit|the-skills)@[a-f0-9]{7}\/.+|Deployment checks|Event processing|Calendar queries|Geocoding)$/);
+  }
+});
+
 test('compare both skill modes for one model', () => {
   const runs = ['baseline', 'guided'].map((id) => ({
     id,

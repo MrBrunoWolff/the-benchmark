@@ -88,10 +88,10 @@ separately; success is passes divided by all planned attempts. The exported grad
 review errors and completion counts alongside the percentage. Turn and time budgets
 are recorded, and automatic trial retries are disabled.
 
-### Personal fleet skill evals
+### Engineering Tasks
 
 1. Start Studio from the checkout with `npm run studio`. Choose a local model,
-   then **Personal fleet · baseline** under **Task suite**. All 20 tasks are
+   then **Engineering Tasks · baseline** under **Task suite**. All 20 tasks are
    selected. Choose a skill group to start with five.
 2. Run the benchmark. Once it finishes, select **Run guided** to reuse the model,
    task selection, repeats and budgets. Each guided prompt appends one pinned skill.
@@ -107,9 +107,9 @@ are recorded, and automatic trial retries are disabled.
 | hillclimb | Holiday and place limits, event lookup, unread counts, trial aggregation |
 | update-skill-sources | Tree integrity, regular files, catalog drift, license changes, review exit codes |
 
-These are offline JavaScript reproductions of behavior from the-benchmark,
-the-starter-kit, the-system-one, venturo-events and the-skills. Each definition
-under `tasks/fleet-v1` records a source revision and file. Some cases introduce a
+These offline JavaScript exercises use synthetic inputs. Tasks adapted from
+the-benchmark, the-starter-kit and the-skills cite public revisions and files.
+Other tasks use descriptive categories. Some cases introduce a
 regression or batch a real operation to create a measurable exercise. Optimization
 checks count input array reads. They do not establish a wall-clock improvement.
 

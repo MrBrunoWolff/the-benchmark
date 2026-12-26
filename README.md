@@ -68,10 +68,10 @@ attempts, with configuration differences and errors visible alongside the result
 - Optional Studio with run history, comparison and separately graded task artifacts.
 - Decision-model comparisons for Jev and Cloudflare Clef.
 
-Studio defaults to three smoke tasks. The optional **Personal fleet** suite adds
-20 engineering tasks and 95 deterministic checks. Run a baseline, then choose
+Studio defaults to three smoke tasks. The optional **Engineering Tasks** suite adds
+20 exercises and 95 deterministic checks. Run a baseline, then choose
 **Run guided** to repeat the same work with the matching skill instructions.
-[See the evaluation protocol](docs/studio.md#personal-fleet-skill-evals).
+[See the evaluation protocol](https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/studio.md#engineering-tasks).
 
 ## Scripts
 

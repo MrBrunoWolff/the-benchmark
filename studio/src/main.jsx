@@ -219,7 +219,7 @@ function History({ page, goNew, compare, setPage, job, imported, setImported, se
           {page === 'history' && compare.length > 0 && <div className="compare-toolbar"><span>{compare.length} run{compare.length === 1 ? '' : 's'} selected · one per model and skill mode</span><button className="primary compact" onClick={() => setPage('compare')}>Compare<Icon name="arrow"/></button></div>}
           {page === 'compare' && <><MachineComparison reports={job.saved} imported={imported} setImported={setImported} setError={setError}/><Comparison runs={compared} suite={suite} inspect={openRun}/><div className="compare-toolbar"><h2>Choose saved runs</h2><button className="text-button" onClick={() => setCompare([])}>Clear selection</button></div></>}
 
-          <section className="panel result-panel"><div className="table-scroll"><table><thead><tr><th><span className="sr-only">Compare</span></th><th>Model</th><th>Benchmark</th><th>Status</th><th>Success</th><th>Started</th><th/></tr></thead><tbody>{runs.filter(run => page !== 'compare' || run.config.kind === 'tasks').map(run => <tr key={run.id}><td><input type="checkbox" aria-label={`Compare ${run.config.model}, run ${run.id}`} disabled={run.config.kind !== 'tasks' || busy(run.status)} checked={selection.has(run.id)} onChange={() => setCompare(previous => toggleComparison(previous, run, runs))}/></td><td><strong>{run.config.model}</strong><small>{run.id.slice(0, 8)}</small></td><td>{run.config.kind === 'tasks' ? run.config.skillMode ? 'Fleet · ' + run.config.skillMode : 'Verified tasks' : 'Serving performance'}</td><td><Badge status={run.status}/></td><td>{percent(run.summary?.successRate)}{run.summary && <small>{run.summary.passed + run.summary.failed}/{run.summary.expected} graded</small>}</td><td>{date(run.createdAt)}</td><td><button className="text-button" onClick={() => openRun(run.id)} aria-label={`Inspect run ${run.id}`}><Icon name="arrow"/></button></td></tr>)}{!runs.length && <tr><td colSpan="7" className="empty-cell">Your first benchmark starts here.<button className="text-button" onClick={goNew}>Create a run →</button></td></tr>}</tbody></table></div></section>
+          <section className="panel result-panel"><div className="table-scroll"><table><thead><tr><th><span className="sr-only">Compare</span></th><th>Model</th><th>Benchmark</th><th>Status</th><th>Success</th><th>Started</th><th/></tr></thead><tbody>{runs.filter(run => page !== 'compare' || run.config.kind === 'tasks').map(run => <tr key={run.id}><td><input type="checkbox" aria-label={`Compare ${run.config.model}, run ${run.id}`} disabled={run.config.kind !== 'tasks' || busy(run.status)} checked={selection.has(run.id)} onChange={() => setCompare(previous => toggleComparison(previous, run, runs))}/></td><td><strong>{run.config.model}</strong><small>{run.id.slice(0, 8)}</small></td><td>{run.config.kind === 'tasks' ? run.config.skillMode ? 'Engineering Tasks · ' + run.config.skillMode : 'Verified tasks' : 'Serving performance'}</td><td><Badge status={run.status}/></td><td>{percent(run.summary?.successRate)}{run.summary && <small>{run.summary.passed + run.summary.failed}/{run.summary.expected} graded</small>}</td><td>{date(run.createdAt)}</td><td><button className="text-button" onClick={() => openRun(run.id)} aria-label={`Inspect run ${run.id}`}><Icon name="arrow"/></button></td></tr>)}{!runs.length && <tr><td colSpan="7" className="empty-cell">Your first benchmark starts here.<button className="text-button" onClick={goNew}>Create a run →</button></td></tr>}</tbody></table></div></section>
   </>;
 }
 
@@ -247,7 +247,7 @@ function TrialResults({ detail, suite }) {
 
 function RunSummary({ detail, elapsed, cancel, launch, pending, pairedMode, download }) {
   return <>
-          <div className="page-heading"><div><div className="eyebrow">{detail.config.kind === 'tasks' ? 'VERIFIED AGENT TASKS' : 'SERVING PERFORMANCE'}</div><h1 className="run-title">{detail.config.model}</h1><p>{date(detail.createdAt)} <span className="slash">/</span> {detail.config.kind === 'tasks' ? `Pi ${detail.versions.pi} · ${detail.config.skillMode ? 'Personal fleet · ' + detail.config.skillMode : 'Local foundations'}` : detail.config.phases.join(' + ')}</p></div><Badge status={detail.status}/></div>
+          <div className="page-heading"><div><div className="eyebrow">{detail.config.kind === 'tasks' ? 'VERIFIED AGENT TASKS' : 'SERVING PERFORMANCE'}</div><h1 className="run-title">{detail.config.model}</h1><p>{date(detail.createdAt)} <span className="slash">/</span> {detail.config.kind === 'tasks' ? `Pi ${detail.versions.pi} · ${detail.config.skillMode ? 'Engineering Tasks · ' + detail.config.skillMode : 'Local foundations'}` : detail.config.phases.join(' + ')}</p></div><Badge status={detail.status}/></div>
           <RunMetrics detail={detail} elapsed={elapsed}/>
           <div className="run-actions">{busy(detail.status) ? <button className="secondary" onClick={cancel} disabled={detail.status === 'cancelling'}>{detail.status === 'cancelling' ? 'Cleaning up…' : 'Cancel run'}</button> : <button className="primary compact" onClick={() => launch(detail.config)} disabled={pending}><Icon name="refresh"/>Run again</button>}
             {detail.config.skillMode && !busy(detail.status) && <button className="secondary" disabled={pending} onClick={() => launch({ ...detail.config, skillMode: pairedMode })}>Run {pairedMode}</button>}
@@ -281,7 +281,7 @@ function SettingsPanel({ setAdvanced, advanced, kind, options, opt, phases, size
 function TaskPanel({ kind, skillMode, suite, setTasks, setSkillMode, visibleTasks, tasks, toggle, phases, setPhases }) {
   const selection = new Set(tasks);
   return <>
-              <section className="panel tasks-panel"><div className="panel-heading"><span className="step">02</span><h2>{kind === 'tasks' ? 'Choose the work' : 'Choose measurements'}</h2><span className="small-label">{kind === 'tasks' ? skillMode ? 'PERSONAL FLEET' : 'LOCAL FOUNDATIONS' : 'EXISTING BENCHMARKS'}</span></div>
+              <section className="panel tasks-panel"><div className="panel-heading"><span className="step">02</span><h2>{kind === 'tasks' ? 'Choose the work' : 'Choose measurements'}</h2><span className="small-label">{kind === 'tasks' ? skillMode ? 'ENGINEERING TASKS' : 'LOCAL FOUNDATIONS' : 'EXISTING BENCHMARKS'}</span></div>
                 <p className="section-description">{kind === 'tasks' ? 'Choose a suite and select tasks for independent verification.' : 'The original benchmark modes, now accessible from Studio.'}</p>
                 {kind === 'tasks' && suite && <>
                   <Field label="Task suite"><select value={skillMode} onChange={e => {
@@ -290,12 +290,12 @@ function TaskPanel({ kind, skillMode, suite, setTasks, setSkillMode, visibleTask
                     setSkillMode(next);
                   }}>
                     <option value="">Local foundations</option>
-                    <option value="baseline">Personal fleet · baseline</option>
-                    <option value="guided">Personal fleet · guided by skills</option>
+                    <option value="baseline">Engineering Tasks · baseline</option>
+                    <option value="guided">Engineering Tasks · guided by skills</option>
                   </select></Field>
                   {skillMode && <Field label="Select a skill group"><select value="" onChange={e => setTasks(visibleTasks.filter(t => e.target.value === '*' || t.skill === e.target.value).map(t => t.id))}>
                     <option value="" disabled>{tasks.length} selected · choose a group</option>
-                    <option value="*">All fleet tasks</option>
+                    <option value="*">All engineering tasks</option>
                     {[...new Set(visibleTasks.map(t => t.skill))].map(skill => <option key={skill} value={skill}>{skill}</option>)}
                   </select></Field>}
                 </>}
@@ -349,7 +349,7 @@ function Sidebar({ goNew, page, setPage, setSelected, setError, runs, selected, 
         <button className={page === 'history' ? 'nav active' : 'nav'} onClick={() => { setPage('history'); setSelected(null); }}><Icon name="clock"/>Run history<span>{runs.length}</span></button>
       </nav>
       <div className="sidebar-label">RECENT RUNS</div>
-      <div className="recent-runs">{runs.slice(0, 7).map(run => <button className={`recent ${selected === run.id ? 'selected' : ''}`} key={run.id} onClick={() => openRun(run.id)}><span className={`run-dot ${run.status}`}/><span>{run.config.model}<small>{run.config.kind === 'tasks' ? run.config.skillMode ? 'Fleet · ' + run.config.skillMode : 'Verified tasks' : 'Serving performance'} · {date(run.createdAt)}</small></span></button>)}{!runs.length && <p className="sidebar-empty">Your experiments will appear here.</p>}</div>
+      <div className="recent-runs">{runs.slice(0, 7).map(run => <button className={`recent ${selected === run.id ? 'selected' : ''}`} key={run.id} onClick={() => openRun(run.id)}><span className={`run-dot ${run.status}`}/><span>{run.config.model}<small>{run.config.kind === 'tasks' ? run.config.skillMode ? 'Engineering Tasks · ' + run.config.skillMode : 'Verified tasks' : 'Serving performance'} · {date(run.createdAt)}</small></span></button>)}{!runs.length && <p className="sidebar-empty">Your experiments will appear here.</p>}</div>
       <div className="sidebar-bottom"><span className="dot"/>Runs stay on this machine<small>Benchmark · Optimize · Compare</small></div>
     </aside>
   </>;

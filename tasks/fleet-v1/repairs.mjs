@@ -1,6 +1,6 @@
 // Reduced reproductions. The first case doubles as the public regression example.
 const publish = 'the-benchmark@6fe6393/scripts/publish-npm.mjs';
-const deploy = 'venturo-events@5de8994/scripts/production-checks.ts';
+const deploy = 'Deployment checks';
 const scaffold = 'the-starter-kit@997ee99/lib/scaffold.mjs';
 const machine = 'the-benchmark@c28439d/studio/lib/machine.mjs';
 

@@ -1,5 +1,5 @@
 // Deterministic work budgets avoid host-dependent timing thresholds.
-const events = 'venturo-events@cc6cd50/src/routes/index.tsx';
+const events = 'Event processing';
 const ids = Array.from({ length: 100 }, (_, i) => String(i));
 const rows = ids.map((id, i) => ({ id, date: 'today', completed: i % 2 === 0 }));
 
@@ -7,7 +7,7 @@ export const optimization = [
   {
     id: 'holiday-limit',
     title: 'Stop after six upcoming holidays',
-    source: 'the-system-one@03e4d1a/src/server/data-tools.ts',
+    source: 'Calendar queries',
     description:
       'Given holiday records and today (ISO date), return the first six names in input order dated today or later. Skip missing dates and default nullish names to Holiday. Stop reading after the sixth match.',
     broken: (data, today) =>
@@ -48,7 +48,7 @@ export const optimization = [
   {
     id: 'place-candidates',
     title: 'Bound weather geocoding candidates',
-    source: 'the-system-one@03e4d1a/src/server/weather.ts',
+    source: 'Geocoding',
     description:
       'Return the first two distinct trimmed strings longer than one character, case sensitive. Stop reading once both candidates are found.',
     broken: (spans) => [...new Set(spans.map((s) => s.trim()).filter((s) => s.length > 1))].slice(0, 2),

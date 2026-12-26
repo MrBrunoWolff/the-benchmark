@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const RUNS = resolve(process.env.BENCHMARK_DATA_DIR || join(ROOT, 'out', 'studio'));
-export const VERSIONS = Object.freeze({ studio: '0.7.0', harbor: '0.24.0', pi: '1.0.4', agentNative: '0.226.0', adapter: '2' });
+export const VERSIONS = Object.freeze({ studio: '0.8.0', harbor: '0.24.0', pi: '1.0.4', agentNative: '0.226.0', adapter: '2' });
 const foundations = JSON.parse(readFileSync(join(ROOT, 'tasks/local-v1/suite.json'), 'utf8'));
 const defaults = foundations.tasks.map(t => t.id);
 const defaultIds = new Set(defaults);
@@ -51,9 +51,9 @@ export function parseConfig(input) {
   if (config.kind === 'speed') config.temperature = 0;
   config.tasks = [...new Set(config.tasks)];
   if (config.tasks.some(id => !defaultIds.has(id))) {
-    if (config.kind !== 'tasks' || config.tasks.some(id => defaultIds.has(id))) throw Error('Select only fleet tasks for a fleet run');
+    if (config.kind !== 'tasks' || config.tasks.some(id => defaultIds.has(id))) throw Error('Select tasks from only one suite');
     config.skillMode ??= 'baseline';
-  } else if (config.skillMode) throw Error('Skill modes require fleet tasks');
+  } else if (config.skillMode) throw Error('Skill modes require the Engineering Tasks suite');
   config.phases = [...new Set(config.phases)];
   if (config.maxTokens >= config.contextWindow) throw new Error('Output budget must be smaller than the context window');
   return config;

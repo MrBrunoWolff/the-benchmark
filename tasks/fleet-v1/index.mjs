@@ -57,7 +57,7 @@ finish();
 const template = fileURLToPath(new URL('../local-v1/money-split/', import.meta.url));
 export function materialize(directory, id, mode) {
   const task = definitions.find((t) => t.id === id);
-  if (!task || !['baseline', 'guided'].includes(mode)) throw Error('Invalid fleet task or skill mode');
+  if (!task || !['baseline', 'guided'].includes(mode)) throw Error('Invalid engineering task or skill mode');
   const path = join(directory, id);
   for (const sub of ['environment', 'solution', 'tests']) mkdirSync(join(path, sub), { recursive: true });
   const write = (file, data) =>
