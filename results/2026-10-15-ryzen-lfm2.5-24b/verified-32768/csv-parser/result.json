@@ -2,15 +2,15 @@
     "id": "0381d0d1-58db-4706-8616-27480ad4746c",
     "task_name": "csv-parser",
     "trial_name": "csv-parser__af6b7qT",
-    "trial_uri": "file:///home/mrbru/personal/the-benchmark/out/studio/6b5656a2-4e3a-4062-928d-9c74354affcb/job/csv-parser__af6b7qT",
+    "trial_uri": "file:///workspace/the-benchmark/out/studio/6b5656a2-4e3a-4062-928d-9c74354affcb/job/csv-parser__af6b7qT",
     "task_id": {
-        "path": "/home/mrbru/personal/the-benchmark/tasks/local-v1/csv-parser"
+        "path": "/workspace/the-benchmark/tasks/local-v1/csv-parser"
     },
     "source": null,
     "task_checksum": "c8844e86ef37013fb8b83f01bef036c3235a228e96d37b6cc28d5e3fddfd2f5f",
     "config": {
         "task": {
-            "path": "/home/mrbru/personal/the-benchmark/tasks/local-v1/csv-parser",
+            "path": "/workspace/the-benchmark/tasks/local-v1/csv-parser",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": null
         },
         "trial_name": "csv-parser__af6b7qT",
-        "trials_dir": "/home/mrbru/personal/the-benchmark/out/studio/6b5656a2-4e3a-4062-928d-9c74354affcb/job",
+        "trials_dir": "/workspace/the-benchmark/out/studio/6b5656a2-4e3a-4062-928d-9c74354affcb/job",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

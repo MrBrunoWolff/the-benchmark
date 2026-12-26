@@ -2,15 +2,15 @@
   "id": "ebcb4629-5253-4cbf-b4cc-771f89ac7a84",
   "task_name": "ticket-triage",
   "trial_name": "ticket-triage__soTKzYg",
-  "trial_uri": "file:///home/mrbru/personal/the-benchmark/out/studio/884f2811-fc21-4448-af95-a5a65be2fa02/job/ticket-triage__soTKzYg",
+  "trial_uri": "file:///workspace/the-benchmark/out/studio/884f2811-fc21-4448-af95-a5a65be2fa02/job/ticket-triage__soTKzYg",
   "task_id": {
-    "path": "/home/mrbru/personal/the-benchmark/tasks/local-v1/ticket-triage"
+    "path": "/workspace/the-benchmark/tasks/local-v1/ticket-triage"
   },
   "source": null,
   "task_checksum": "53b7675408cfd2435172785d67b95680326a1327896e40ac5f6986da8394466a",
   "config": {
     "task": {
-      "path": "/home/mrbru/personal/the-benchmark/tasks/local-v1/ticket-triage",
+      "path": "/workspace/the-benchmark/tasks/local-v1/ticket-triage",
       "git_url": null,
       "git_commit_id": null,
       "name": null,
@@ -20,7 +20,7 @@
       "source": null
     },
     "trial_name": "ticket-triage__soTKzYg",
-    "trials_dir": "/home/mrbru/personal/the-benchmark/out/studio/884f2811-fc21-4448-af95-a5a65be2fa02/job",
+    "trials_dir": "/workspace/the-benchmark/out/studio/884f2811-fc21-4448-af95-a5a65be2fa02/job",
     "install_only": false,
     "timeout_multiplier": 1.0,
     "agent_timeout_multiplier": null,
@@ -113,7 +113,7 @@
   "exception_info": {
     "exception_type": "RuntimeError",
     "exception_message": "Local model request failed: terminated",
-    "exception_traceback": "Traceback (most recent call last):\n  File \"/home/mrbru/personal/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 500, in run\n    await self._run()\n  File \"/home/mrbru/personal/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 40, in _run\n    await self._run_agent()\n  File \"/home/mrbru/personal/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 76, in _run_agent\n    await self._run_agent_phase(\n  File \"/home/mrbru/personal/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 651, in _run_agent_phase\n    await asyncio.wait_for(\n  File \"/home/mrbru/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/home/mrbru/personal/the-benchmark/harness/benchmark_harness.py\", line 107, in run\n    check_pi_result(result.return_code, result.stdout)\n  File \"/home/mrbru/personal/the-benchmark/harness/pi_protocol.py\", line 30, in check_pi_result\n    raise RuntimeError(\nRuntimeError: Local model request failed: terminated\n",
+    "exception_traceback": "Traceback (most recent call last):\n  File \"/workspace/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 500, in run\n    await self._run()\n  File \"/workspace/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 40, in _run\n    await self._run_agent()\n  File \"/workspace/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 76, in _run_agent\n    await self._run_agent_phase(\n  File \"/workspace/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 651, in _run_agent_phase\n    await asyncio.wait_for(\n  File \"/workspace/runtime/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/workspace/the-benchmark/harness/benchmark_harness.py\", line 107, in run\n    check_pi_result(result.return_code, result.stdout)\n  File \"/workspace/the-benchmark/harness/pi_protocol.py\", line 30, in check_pi_result\n    raise RuntimeError(\nRuntimeError: Local model request failed: terminated\n",
     "occurred_at": "2026-12-07T19:13:57.091934Z"
   },
   "started_at": "2026-12-07T19:08:46.120952Z",

@@ -2,15 +2,15 @@
   "id": "6b6d9c05-ac24-42f4-ba5b-b50ec79a7bf4",
   "task_name": "money-split",
   "trial_name": "money-split__Cs2dj47",
-  "trial_uri": "file:///home/mrbru/personal/the-benchmark/out/inkling-20261207/diagnostic-studio/c3fcf08c-2165-417d-8f31-22abf7ef3a71/job/money-split__Cs2dj47",
+  "trial_uri": "file:///workspace/the-benchmark/out/inkling-20261207/diagnostic-studio/c3fcf08c-2165-417d-8f31-22abf7ef3a71/job/money-split__Cs2dj47",
   "task_id": {
-    "path": "/home/mrbru/personal/_scripts-tmp/fleet-update-20261207/follow-up/inkling-diagnostic/tasks/local-v1/money-split"
+    "path": "/workspace/the-benchmark/tasks/local-v1/money-split"
   },
   "source": null,
   "task_checksum": "b54d3c203016d8463e35d261f5e04971802bed5a94a215c589747465c0a64541",
   "config": {
     "task": {
-      "path": "/home/mrbru/personal/_scripts-tmp/fleet-update-20261207/follow-up/inkling-diagnostic/tasks/local-v1/money-split",
+      "path": "/workspace/the-benchmark/tasks/local-v1/money-split",
       "git_url": null,
       "git_commit_id": null,
       "name": null,
@@ -20,7 +20,7 @@
       "source": null
     },
     "trial_name": "money-split__Cs2dj47",
-    "trials_dir": "/home/mrbru/personal/the-benchmark/out/inkling-20261207/diagnostic-studio/c3fcf08c-2165-417d-8f31-22abf7ef3a71/job",
+    "trials_dir": "/workspace/the-benchmark/out/inkling-20261207/diagnostic-studio/c3fcf08c-2165-417d-8f31-22abf7ef3a71/job",
     "install_only": false,
     "timeout_multiplier": 1.0,
     "agent_timeout_multiplier": null,

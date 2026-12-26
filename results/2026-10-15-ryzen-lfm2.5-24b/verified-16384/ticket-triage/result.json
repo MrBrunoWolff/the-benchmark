@@ -2,15 +2,15 @@
     "id": "220ab0e6-d794-49d7-9e08-6acff3a4c8fc",
     "task_name": "ticket-triage",
     "trial_name": "ticket-triage__7FRRfrY",
-    "trial_uri": "file:///home/mrbru/personal/the-benchmark/out/studio/de9b545f-7790-4193-a5cf-ff0a638c2a91/job/ticket-triage__7FRRfrY",
+    "trial_uri": "file:///workspace/the-benchmark/out/studio/de9b545f-7790-4193-a5cf-ff0a638c2a91/job/ticket-triage__7FRRfrY",
     "task_id": {
-        "path": "/home/mrbru/personal/the-benchmark/tasks/local-v1/ticket-triage"
+        "path": "/workspace/the-benchmark/tasks/local-v1/ticket-triage"
     },
     "source": null,
     "task_checksum": "9b82f83b47049baed8b59312f404f7016f8e74d019bb5ed12f3d227c5f89f4bf",
     "config": {
         "task": {
-            "path": "/home/mrbru/personal/the-benchmark/tasks/local-v1/ticket-triage",
+            "path": "/workspace/the-benchmark/tasks/local-v1/ticket-triage",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": null
         },
         "trial_name": "ticket-triage__7FRRfrY",
-        "trials_dir": "/home/mrbru/personal/the-benchmark/out/studio/de9b545f-7790-4193-a5cf-ff0a638c2a91/job",
+        "trials_dir": "/workspace/the-benchmark/out/studio/de9b545f-7790-4193-a5cf-ff0a638c2a91/job",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,

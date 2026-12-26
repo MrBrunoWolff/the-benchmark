@@ -13,7 +13,7 @@
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 const BENCH = join(import.meta.dir, "..", "bench.mjs");
@@ -206,13 +206,18 @@ describe.each(RUNTIMES)("under %s", (runtime) => {
     try {
       const { exitCode, stdout } = await runBench(
         runtime,
-        ["--phases", "prefill", "--runs", "1", "--sizes", "256"],
+        ["--phases", "prefill", "--runs", "1", "--sizes", "256", "--model", join(homedir(), "local-model")],
         dir,
       );
       expect(exitCode, stdout).toBe(0);
       const runs = readdirSync(dir).filter((n) => n.startsWith("run-"));
       expect(runs.length).toBe(1);
       expect(readdirSync(join(dir, runs[0]!))).toContain("report.html");
+      for (const file of ["results.json", "report.html"]) {
+        const text = readFileSync(join(dir, runs[0]!, file), "utf8");
+        expect(text).not.toContain(homedir());
+        expect(text).toContain("local-model");
+      }
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

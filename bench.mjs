@@ -4,6 +4,7 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
+import { homedir } from 'node:os';
 import { createInterface } from 'node:readline/promises';
 
 const TARGETS = { lmstudio: 'http://localhost:1234', ollama: 'http://localhost:11434' };
@@ -1026,6 +1027,17 @@ ${keys.map((k) => {
 }).join('\n')}
 </table>`;
 
+// Keep the standalone CLI self-contained. Only redact the shareable reports.
+function writeReport(path, content) {
+  const home = homedir();
+  if (home && home !== sep) {
+    for (const prefix of [home, JSON.stringify(home).slice(1, -1), home.replaceAll('\\', '/')]) {
+      content = content.replaceAll(prefix + '/', '~/').replaceAll(prefix + '\\', '~\\');
+    }
+  }
+  writeFileSync(path, content);
+}
+
 function writeRunReport(dir, run) {
   const { prefill, generation, agentic, concurrent, gallery, timings, totalS } = run;
   const withEst = latencyMode !== 'none';
@@ -1116,7 +1128,7 @@ ${gallery.tasks.map((r) => `<tr><th>${esc(r.name)}</th><td class="left">${esc(r.
 ${glossary(GALLERY_METRICS)}
 </section>`;
 
-  writeFileSync(join(dir, 'report.html'), `<!doctype html>
+  writeReport(join(dir, 'report.html'), `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(model)} — benchmark run</title>
@@ -1760,8 +1772,8 @@ for (const [path, content] of vfs) {
   writeFileSync(dest, content);
 }
 writeRunReport(runDir, { ...run, timings, totalS });
-writeFileSync(join(runDir, 'results.json'), JSON.stringify({ target, base, model, runs, depths, concurrency, concTokens, scenario, latencyMode, latencyMs, totalS, timings, results }, null, 2));
-if (run.systemOne) writeFileSync(join(runDir, 'system-one.json'), JSON.stringify(run.systemOne, null, 2));
+writeReport(join(runDir, 'results.json'), JSON.stringify({ target, base, model, runs, depths, concurrency, concTokens, scenario, latencyMode, latencyMs, totalS, timings, results }, null, 2));
+if (run.systemOne) writeReport(join(runDir, 'system-one.json'), JSON.stringify(run.systemOne, null, 2));
 
 console.log('\nTIME TAKEN');
 const tw = Math.max(...timings.map((t) => t.label.length)) + 2;

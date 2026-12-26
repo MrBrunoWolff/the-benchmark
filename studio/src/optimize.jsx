@@ -1,3 +1,4 @@
+import { exportJson } from '../lib/export.mjs';
 import React, { useState } from 'react';
 import { configurations, loadCommand, reportRows } from '../lib/profile.mjs';
 
@@ -172,7 +173,7 @@ function Export({ report }) {
       className="secondary"
       onClick={() => {
         const url = URL.createObjectURL(
-          new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
+          new Blob([exportJson(report)], { type: 'application/json' }),
         );
         const a = document.createElement('a');
         a.href = url;

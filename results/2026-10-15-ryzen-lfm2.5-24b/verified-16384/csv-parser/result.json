@@ -2,15 +2,15 @@
     "id": "73726b6e-2aa7-4bea-a539-1d881eb106ba",
     "task_name": "csv-parser",
     "trial_name": "csv-parser__5FBHEJS",
-    "trial_uri": "file:///home/mrbru/personal/the-benchmark/out/studio/de9b545f-7790-4193-a5cf-ff0a638c2a91/job/csv-parser__5FBHEJS",
+    "trial_uri": "file:///workspace/the-benchmark/out/studio/de9b545f-7790-4193-a5cf-ff0a638c2a91/job/csv-parser__5FBHEJS",
     "task_id": {
-        "path": "/home/mrbru/personal/the-benchmark/tasks/local-v1/csv-parser"
+        "path": "/workspace/the-benchmark/tasks/local-v1/csv-parser"
     },
     "source": null,
     "task_checksum": "c8844e86ef37013fb8b83f01bef036c3235a228e96d37b6cc28d5e3fddfd2f5f",
     "config": {
         "task": {
-            "path": "/home/mrbru/personal/the-benchmark/tasks/local-v1/csv-parser",
+            "path": "/workspace/the-benchmark/tasks/local-v1/csv-parser",
             "git_url": null,
             "git_commit_id": null,
             "name": null,
@@ -20,7 +20,7 @@
             "source": null
         },
         "trial_name": "csv-parser__5FBHEJS",
-        "trials_dir": "/home/mrbru/personal/the-benchmark/out/studio/de9b545f-7790-4193-a5cf-ff0a638c2a91/job",
+        "trials_dir": "/workspace/the-benchmark/out/studio/de9b545f-7790-4193-a5cf-ff0a638c2a91/job",
         "install_only": false,
         "timeout_multiplier": 1.0,
         "agent_timeout_multiplier": null,
@@ -114,7 +114,7 @@
     "exception_info": {
         "exception_type": "RuntimeError",
         "exception_message": "Local model request failed: This operation was aborted",
-        "exception_traceback": "Traceback (most recent call last):\n  File \"/home/mrbru/personal/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 500, in run\n    await self._run()\n  File \"/home/mrbru/personal/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 40, in _run\n    await self._run_agent()\n  File \"/home/mrbru/personal/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 76, in _run_agent\n    await self._run_agent_phase(\n  File \"/home/mrbru/personal/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 651, in _run_agent_phase\n    await asyncio.wait_for(\n  File \"/home/mrbru/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/home/mrbru/personal/the-benchmark/harness/benchmark_harness.py\", line 134, in run\n    raise RuntimeError(f\"Local model request failed: {message.get('errorMessage', 'unknown error')}\")\nRuntimeError: Local model request failed: This operation was aborted\n",
+        "exception_traceback": "Traceback (most recent call last):\n  File \"/workspace/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 500, in run\n    await self._run()\n  File \"/workspace/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 40, in _run\n    await self._run_agent()\n  File \"/workspace/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/single_step.py\", line 76, in _run_agent\n    await self._run_agent_phase(\n  File \"/workspace/the-benchmark/.venv/lib/python3.12/site-packages/harbor/trial/trial.py\", line 651, in _run_agent_phase\n    await asyncio.wait_for(\n  File \"/workspace/runtime/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/asyncio/tasks.py\", line 520, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/workspace/the-benchmark/harness/benchmark_harness.py\", line 134, in run\n    raise RuntimeError(f\"Local model request failed: {message.get('errorMessage', 'unknown error')}\")\nRuntimeError: Local model request failed: This operation was aborted\n",
         "occurred_at": "2026-10-15T18:20:53.740021Z"
     },
     "started_at": "2026-10-15T18:08:41.152709Z",

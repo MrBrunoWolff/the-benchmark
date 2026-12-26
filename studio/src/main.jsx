@@ -1,3 +1,4 @@
+import { exportJson } from '../lib/export.mjs';
 import React, { useEffect, useEffectEvent, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
@@ -159,7 +160,7 @@ function App() {
   async function openFile(path) { try { setFile(await action('getFile', { id: selected, path })); } catch (e) { setError(e.message); } }
   async function cancel() { try { await action('cancelRun', { id: selected }); await refresh(); } catch (e) { setError(e.message); } }
   function download() {
-    const blob = new Blob([JSON.stringify(detail, null, 2)], { type: 'application/json' });
+    const blob = new Blob([exportJson(detail)], { type: 'application/json' });
     const url = URL.createObjectURL(blob), link = document.createElement('a');
     link.href = url; link.download = `benchmark-${detail.id}.json`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
