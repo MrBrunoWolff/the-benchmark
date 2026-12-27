@@ -5,6 +5,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inlineChecks, verify } from './resident.mjs';
 import { parseCheckReport } from '../studio/lib/checks.mjs';
 
 const root = fileURLToPath(new URL('../tasks/local-v1/', import.meta.url));
@@ -34,7 +35,7 @@ export function prepare(id) {
 
 // Capsula cannot write to /app, /tests or /logs. Relocate those paths identically
 // in both guests and keep the original checks, parent verifier and reward logic.
-export function payload(task, answer) {
+export function payload(task, answer, resident = false) {
   const put = (path, data) =>
     'base64 -d > ' + path + " <<'DATA'\n" + Buffer.from(data).toString('base64') + '\nDATA\n';
   const tests = {
@@ -46,8 +47,12 @@ export function payload(task, answer) {
       .replaceAll("'/tests/", "'./tests/")
       .replaceAll("'/logs/", "'./logs/"),
   };
+  if (resident) tests['verify.mjs'] = inlineChecks(tests['verify.mjs']);
   const hash = createHash('sha256');
-  let script = probe + 'cd "$(mktemp -d)"\nmkdir app tests logs logs/verifier\n';
+  const version = resident
+    ? 'set -eu\nif test -p /tmp/bench-in; then cat /tmp/bench-version; else bun --version; fi\n'
+    : probe;
+  let script = version + 'cd "$(mktemp -d)"\nmkdir app tests logs logs/verifier\n';
   for (const [name, data] of Object.entries(tests)) {
     hash.update(name).update(data);
     script += put('tests/' + name, data);
@@ -55,7 +60,7 @@ export function payload(task, answer) {
   for (const [name, data] of Object.entries({ ...task.environment, [task.output]: answer }))
     script += put('app/' + name, data);
   script += `read start rest </proc/uptime
-bun tests/verify.mjs >verifier.log 2>&1 || { tail -c 350 verifier.log >&2; exit 2; }
+${resident ? verify : 'bun tests/verify.mjs >verifier.log 2>&1 || { tail -c 350 verifier.log >&2; exit 2; }'}
 read finish rest </proc/uptime
 echo "$start $finish $(cat logs/verifier/reward.txt)"
 cat logs/verifier/check-results.json

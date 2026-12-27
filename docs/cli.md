@@ -674,3 +674,13 @@ With Node 24+ and CAPSULA_BIN set as above, this starts a private local Capsula 
 Each job gets a temporary working directory, home and temporary storage. Cleanup stops its process group and removes the job directory. A transport or cleanup failure invalidates the session. The VM and its system state are shared, so reuse accepts only bundled references and starter fixtures. Keep the default fresh guests for model answers and external artifacts.
 
 The JSON field `capsulaSession` records startup and shutdown separately. Its total includes both plus all timed Capsula jobs, including probes, and excludes Docker time. The table reports each job including transfer and cleanup, excluding shared startup and shutdown.
+
+### Keep Bun running inside the guest
+
+```sh
+node cli.mjs tasks --backend both --reuse-capsula --reuse-runtime --runs 3 --out resident.json
+```
+
+This experimental mode is limited to the trusted reference and starter fixtures. The offline Capsula guest starts Bun once and passes each new work directory over a named pipe. Repeated trials can reuse the input shell script. They still stage the files again and import the solution and checks from new paths. The guest removes the workspace after each trial. The JavaScript runtime and its global state remain shared. External artifacts and model answers require fresh guests.
+
+Both backends execute the same checks inline in the verifier process, avoiding a second Bun launch. Docker still uses a fresh container. This changes the staged verifier hash and removes the per-child process boundary. Compare answer hashes, individual check outcomes and timing across modes. Run with `--starter` to verify the negative control. In the report, `capsulaSession.resident` identifies the mode and startup includes loading Bun. The first task can still pay a substantial compilation cost. Account for startup and shutdown with `capsulaSession.totalMs` when comparing complete runs.

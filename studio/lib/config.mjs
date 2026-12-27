@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const RUNS = resolve(process.env.BENCHMARK_DATA_DIR || join(ROOT, 'out', 'studio'));
-export const VERSIONS = Object.freeze({ studio: '0.9.0', harbor: '0.24.0', pi: '1.0.4', agentNative: '0.226.0', adapter: '2' });
+export const VERSIONS = Object.freeze({ studio: '0.10.0', harbor: '0.24.0', pi: '1.0.4', agentNative: '0.226.0', adapter: '2' });
 const foundations = JSON.parse(readFileSync(join(ROOT, 'tasks/local-v1/suite.json'), 'utf8'));
 const defaults = foundations.tasks.map(t => t.id);
 const defaultIds = new Set(defaults);

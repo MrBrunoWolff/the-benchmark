@@ -19,7 +19,7 @@ Run the same three Local foundations verifiers on identical inputs in fresh gues
 CAPSULA_BIN=/path/to/launcher.mjs node cli.mjs tasks --backend both --runs 3 --out comparison.json
 ```
 
-Add `--reuse-capsula` to keep a single offline VM warm between bundled tasks. Each trial uses a clean workspace. The default input is the reference solution. Add `--model MODEL` for a local single-response model run, or `--artifacts DIR` to grade existing answers. Capsula needs Node 24+ and `CAPSULA_BIN` set to its CLI executable. See [portable tasks](https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/cli.md#portable-local-v1-tasks) for the measurements and limitations. Studio’s multi-turn agent tasks continue to use Docker.
+Add `--reuse-capsula` to keep a single offline VM warm between bundled tasks. Each trial uses a clean workspace. Add `--reuse-runtime` as well to keep Bun running for trusted bundled fixtures. This changes the verifier process layout on both backends. The default input is the reference solution. Add `--model MODEL` for a local single-response model run, or `--artifacts DIR` to grade existing answers. Capsula needs Node 24+ and `CAPSULA_BIN` set to its CLI executable. See [portable tasks](https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/cli.md#portable-local-v1-tasks) for the measurements and limitations. Studio’s multi-turn agent tasks continue to use Docker.
 
 ### Try the optimizer
 

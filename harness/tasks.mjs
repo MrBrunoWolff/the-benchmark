@@ -6,6 +6,7 @@ import { payload, prepare, tasks, trial } from './portable.mjs';
 
 const help = `Usage: the-benchmark tasks [--backend docker|capsula|both] [--runs 1..10]
   --reuse-capsula    One offline VM, fresh workspace per trusted fixture
+  --reuse-runtime    Keep Bun resident with --reuse-capsula (trusted fixtures only)
   --tasks LIST       Comma-separated local-v1 IDs (default all)
   --model MODEL      Generate one file per task from a local chat API
   --url URL          Local endpoint for --model (default http://localhost:11434)
@@ -25,6 +26,7 @@ export function options(args) {
     options: {
       backend: string,
       'reuse-capsula': flag,
+      'reuse-runtime': flag,
       runs: string,
       tasks: string,
       model: string,
@@ -37,6 +39,7 @@ export function options(args) {
     },
   });
   if (v.help) return v;
+  if (v['reuse-runtime'] && !v['reuse-capsula']) throw Error('--reuse-runtime requires --reuse-capsula');
   if (v['reuse-capsula'] && (!['capsula', 'both'].includes(v.backend) || v.model || v.artifacts))
     throw Error('--reuse-capsula requires --backend capsula or both and bundled fixtures');
   v.backend ??= 'docker';
@@ -137,7 +140,7 @@ export async function runTasks(args) {
   for (const id of config.tasks) {
     const task = prepare(id);
     const start = performance.now();
-    const work = payload(task, await candidate(task, config));
+    const work = payload(task, await candidate(task, config), config['reuse-runtime']);
     const { scriptHash, answerHash, verifierHash } = work;
     const entry = {
       id,
@@ -156,8 +159,11 @@ export async function runTasks(args) {
   if (config['reuse-capsula']) {
     const { startCapsula } = await import('./capsula-session.mjs');
     const start = performance.now();
-    session = await startCapsula();
-    result.capsulaSession = { startupMs: Math.round(performance.now() - start) };
+    session = await startCapsula(config['reuse-runtime']);
+    result.capsulaSession = {
+      resident: !!config['reuse-runtime'],
+      startupMs: Math.round(performance.now() - start),
+    };
     console.error('Capsula startup', result.capsulaSession.startupMs + ' ms');
   }
   try {
@@ -207,6 +213,8 @@ export async function runTasks(args) {
     );
     if (cases.some(({ entry }) => entry.comparison.sameRuntime === false))
       console.error('Guest Bun versions differ. Check the JSON trials before interpreting ratios.');
+    if (result.capsulaSession?.resident)
+      console.log('Resident Bun in Capsula · inline checks on both backends');
     console.table(
       cases.flatMap(({ entry }) =>
         entry.comparison.summaries.map((summary) => ({

@@ -1,4 +1,5 @@
 // One private local launcher per benchmark. Never attach to an existing user pod.
+import { serve } from './resident.mjs';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -86,18 +87,23 @@ function consoleClient(socket) {
 
 // Trusted fixtures only. This isolates paths and ordinary background jobs,
 // not a hostile program that deliberately escapes the working directory.
-function isolated(script) {
+function isolated(script, fixture) {
+  const stage = fixture?.cached
+    ? ''
+    : `cat > ${fixture?.path ?? 'trial.sh'} <<'__BENCHMARK_END__'
+${script}
+__BENCHMARK_END__`;
+
   return `set -eu
 job=$(mktemp -d /tmp/trial.XXXXXX)
 trap 'rm -rf "$job"' EXIT
 cd "$job"
 mkdir home tmp work
 export HOME="$job/home" TMPDIR="$job/tmp" XDG_CONFIG_HOME="$job/home/.config" XDG_CACHE_HOME="$job/home/.cache"
-cat > trial.sh <<'__BENCHMARK_END__'
-${script}
-__BENCHMARK_END__
+${stage}
 cd work
-setsid sh ../trial.sh </dev/null &
+${fixture ? 'export BENCH_PIPE=/tmp/bench-in' : ''}
+setsid sh ${fixture?.path ?? '../trial.sh'} </dev/null &
 pid=$!
 status=0
 wait "$pid" || status=$?
@@ -109,7 +115,7 @@ exit "$status"
 `;
 }
 
-export async function startCapsula() {
+export async function startCapsula(resident = false) {
   const bin = process.env.CAPSULA_BIN;
   if (!bin || typeof WebSocket === 'undefined') throw Error('Set CAPSULA_BIN and use Node 24+ for VM reuse');
   const dir = mkdtempSync(join(tmpdir(), 'benchmark-session-'));
@@ -142,12 +148,21 @@ export async function startCapsula() {
     const client = consoleClient(socket);
     await client.ready();
     await client.run('setup bun');
+    if (resident) await client.run(serve);
+    // Reuse only the exact bundled fixture script across jobs. Outputs,
+    // test modules, and working directories still get fresh paths.
+    const scripts = new Map();
     let failed = false;
     return {
       async run(script) {
         if (failed) throw Error('Capsula session discarded after a failed job');
         try {
-          return await client.run(isolated(script));
+          if (!resident) return await client.run(isolated(script));
+          const cached = scripts.has(script);
+          const path = scripts.get(script) ?? '/tmp/fixture-' + scripts.size;
+          const output = await client.run(isolated(script, { path, cached }));
+          scripts.set(script, path);
+          return output;
         } catch (error) {
           failed = true;
           socket.close();

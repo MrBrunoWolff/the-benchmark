@@ -76,3 +76,24 @@ test('VM reuse is opt-in and restricted to trusted fixtures', () => {
     expect(() => options([...args, '--reuse-capsula'])).toThrow();
   }
 });
+
+test('resident mode only accepts trusted jobs in a private reused guest', () => {
+  for (const args of [
+    [],
+    ['--backend', 'capsula'],
+    ['--backend', 'both', '--reuse-capsula', '--model', 'test'],
+    ['--backend', 'capsula', '--reuse-capsula', '--artifacts', 'dir'],
+  ]) {
+    expect(() => options([...args, '--reuse-runtime'])).toThrow();
+  }
+  expect(options(['--backend', 'both', '--reuse-capsula', '--reuse-runtime'])['reuse-runtime']).toBe(true);
+  for (const id of tasks) {
+    const task = prepare(id);
+    const ordinary = payload(task, task.reference);
+    const resident = payload(task, task.reference, true);
+    expect(resident.answerHash).toBe(ordinary.answerHash);
+    expect(resident.verifierHash).not.toBe(ordinary.verifierHash);
+    expect(resident.script).toContain('BENCH_PIPE');
+    expect(ordinary.script).not.toContain('BENCH_PIPE');
+  }
+});
