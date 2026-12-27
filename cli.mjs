@@ -3,6 +3,7 @@
 if (['--help', '-h', 'help'].includes(process.argv[2])) {
   console.log(`Usage: the-benchmark [options]
        the-benchmark optimize [--detect | --measure] [--model MODEL] [--contexts 16384,32768] [--reasoning low]
+       the-benchmark tasks --backend docker|capsula|both [--reuse-capsula] [--runs 3] [--model MODEL] [--out report.json]
        the-benchmark studio [--port 4310] [--data-dir PATH] [--setup]
 
 CLI only (no UI dependencies or Docker required):
@@ -27,6 +28,9 @@ CLI options:
 
 Verified tasks in the UI require Docker. Serving measurements do not.
 CLI reference: https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/cli.md`);
+} else if (process.argv[2] === 'tasks') {
+  try { await (await import('./harness/tasks.mjs')).runTasks(process.argv.slice(3)); }
+  catch (error) { console.error('Tasks: ' + error.message); process.exitCode = 2; }
 } else if (process.argv[2] === 'optimize') {
   try { await (await import('./studio/lib/tune-cli.mjs')).tune(process.argv.slice(3)); }
   catch (error) { console.error(error.message); process.exitCode = 1; }

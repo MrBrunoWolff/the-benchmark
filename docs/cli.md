@@ -631,3 +631,46 @@ against text they cannot trivially draft. That is a real effect, but it costs th
 single-file property this tool is distributed on, and it has not yet been shown to
 move the numbers on any stack measured here — so it stays unbought until an
 MTP-enabled A/B says otherwise.
+
+## Portable local-v1 tasks
+
+Run the three Local foundations tasks with a fresh execution environment for each attempt. Docker is the default. Capsula is optional and needs Node 24+. Set `CAPSULA_BIN` to the installed [Capsula Workspaces](https://capsula.run/workspaces/) CLI executable or the absolute path to `apps/workspace/local/launcher.mjs` in a trusted checkout. The guest runs Bun, independently of your host Node version.
+
+```sh
+export CAPSULA_BIN=/path/to/launcher.mjs
+node cli.mjs tasks --backend capsula --tasks money-split
+node cli.mjs tasks --backend both --runs 3 --out comparison.json
+node cli.mjs tasks --backend both --starter
+node cli.mjs tasks --backend both --artifacts ./answers
+node cli.mjs tasks --backend both --model my-model --url http://127.0.0.1:1234/v1
+```
+
+Use `the-benchmark` in place of `node cli.mjs` with an installed CLI that includes this command. The compiled speed-only binary uses a different entry point.
+
+### What runs
+
+- By default the command replays each bundled reference solution. This isolates grading overhead. The negative control uses the original broken code or empty output for ticket triage.
+- With `--model`, the host sends the instructions and starter files once per task to a loopback OpenAI-compatible chat endpoint. Each backend and repetition receives that same candidate. Preparation time includes generation. Repeating a task measures runtime variation, not answer consistency across generations.
+- With `--artifacts`, provide UTF-8 files at `money-split/split.mjs`, `csv-parser/csv.mjs` and `ticket-triage/triage.json` under the directory. Only selected tasks need files.
+- This mode grades one self-contained file per task. It reuses the suite's checks and parent verifier, relocating paths into a temporary directory. It does not run the multi-turn Pi agent, fleet repositories or Harbor. Studio still uses its separate Docker agent and verifier containers.
+- Guests receive a script over stdin with base64-encoded files. No host directories are mounted. The Docker container has networking disabled, a read-only root, a writable temporary directory and a non-root user. Capsula uses its offline one-shot Linux pod. Initial images and Capsula tools may require network downloads by the host. Capsula can fetch tools again for fresh pods. Only use trusted local runtimes and review code before grading it. The check protocol is for development comparisons, not tamper-resistant scoring.
+
+### Comparing results
+
+The `bun-version` row measures a fresh CLI, guest, runtime setup, version query and teardown. The other rows include file transfer, staging, candidate execution, grading and teardown. Wall times are measured by the host. Guest verifier times use Linux uptime with 10 ms resolution and may advance differently in an emulator. Do not subtract guest times from host times. Pre-pull the pinned image in `harness/portable.mjs` for warm Docker measurements. Run on an idle machine.
+
+The report records per-attempt wall times, guest Bun versions, check IDs and outcomes, hashes of the exact submitted answer, staged verifier and script, and per-backend medians. Check the guest versions before comparing. The ratio divides the Capsula median by the Docker median. The command alternates backend order across repetitions. Any runtime error suppresses the affected comparison. The JSON report omits candidate source. Use `--json` for stdout or `--out` for a new file.
+
+The shared input is capped at 32 KiB including encoded files. Capsula truncation, missing reports, crashes and timeouts are errors. Exit codes are 0 for success, 1 for completed grading with failed checks and 2 for configuration or execution errors.
+
+### Reuse a Capsula VM
+
+```sh
+node cli.mjs tasks --backend both --reuse-capsula --runs 3 --out warm.json
+```
+
+With Node 24+ and CAPSULA_BIN set as above, this starts a private local Capsula launcher, boots one offline automation VM and sets up Bun once. It uses the local console protocol tested with Capsula 0.1.4. It never attaches to an interactive pod. Docker continues to start a fresh container each time. The first version probe includes lazy Bun loading. First-run compilation and cold caches can still affect the first task.
+
+Each job gets a temporary working directory, home and temporary storage. Cleanup stops its process group and removes the job directory. A transport or cleanup failure invalidates the session. The VM and its system state are shared, so reuse accepts only bundled references and starter fixtures. Keep the default fresh guests for model answers and external artifacts.
+
+The JSON field `capsulaSession` records startup and shutdown separately. Its total includes both plus all timed Capsula jobs, including probes, and excludes Docker time. The table reports each job including transfer and cleanup, excluding shared startup and shutdown.

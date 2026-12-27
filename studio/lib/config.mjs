@@ -1,3 +1,4 @@
+import { localEndpoint } from './endpoint.mjs';
 import { readFileSync } from 'node:fs';
 import { fleet } from '../../tasks/fleet-v1/index.mjs';
 import { z } from 'zod';
@@ -5,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 export const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 export const RUNS = resolve(process.env.BENCHMARK_DATA_DIR || join(ROOT, 'out', 'studio'));
-export const VERSIONS = Object.freeze({ studio: '0.8.1', harbor: '0.24.0', pi: '1.0.4', agentNative: '0.226.0', adapter: '2' });
+export const VERSIONS = Object.freeze({ studio: '0.9.0', harbor: '0.24.0', pi: '1.0.4', agentNative: '0.226.0', adapter: '2' });
 const foundations = JSON.parse(readFileSync(join(ROOT, 'tasks/local-v1/suite.json'), 'utf8'));
 const defaults = foundations.tasks.map(t => t.id);
 const defaultIds = new Set(defaults);
@@ -30,16 +31,7 @@ export const RunSchema = z.strictObject({
   genTokens: z.number().int().min(32).max(4096).default(256),
 });
 
-// Studio is deliberately local-only. No remote providers, bearer keys, or URL redirects.
-export function localEndpoint(value) {
-  let url;
-  try { url = new URL(value); } catch { throw new Error('Enter a local HTTP endpoint'); }
-  if (!['http:', 'https:'].includes(url.protocol) || !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || url.username || url.password || url.search || url.hash || !['', '/', '/v1', '/v1/'].includes(url.pathname)) {
-    throw new Error('Use localhost or a loopback IP, with an optional /v1 path');
-  }
-  url.pathname = '';
-  return url.origin;
-}
+export { localEndpoint };
 export function containerEndpoint(endpoint) {
   const url = new URL(localEndpoint(endpoint));
   url.hostname = 'host.docker.internal';

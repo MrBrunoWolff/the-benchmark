@@ -11,6 +11,16 @@ Benchmark local models, optimize LM Studio settings for your hardware and compar
 2. **Optimize** memory placement and context length for installed LM Studio models. Inspect memory estimates without loading weights, or run three checked requests per configuration.
 3. **Compare** downloaded reports from different machines and review successful work, errors, load time and latency.
 
+### Compare Docker and Capsula
+
+Run the same three Local foundations verifiers on identical inputs in fresh guests. Use Docker, [Capsula](https://capsula.run/workspaces/) or both.
+
+```sh
+CAPSULA_BIN=/path/to/launcher.mjs node cli.mjs tasks --backend both --runs 3 --out comparison.json
+```
+
+Add `--reuse-capsula` to keep a single offline VM warm between bundled tasks. Each trial uses a clean workspace. The default input is the reference solution. Add `--model MODEL` for a local single-response model run, or `--artifacts DIR` to grade existing answers. Capsula needs Node 24+ and `CAPSULA_BIN` set to its CLI executable. See [portable tasks](https://github.com/MrBrunoWolff/the-benchmark/blob/main/docs/cli.md#portable-local-v1-tasks) for the measurements and limitations. Studio’s multi-turn agent tasks continue to use Docker.
+
 ### Try the optimizer
 
 ```sh
